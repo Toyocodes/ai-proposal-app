@@ -1,0 +1,24 @@
+# secrets: every .env file is ignored except the example, which has names only
+.env*
+!.env.example
+
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+
+# testing
+/coverage
+
+# vercel
+.vercel
+
+# logs and system files
+*.log
+.DS_Store
+*.pem

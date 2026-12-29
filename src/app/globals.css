@@ -1,0 +1,183 @@
+@import "tailwindcss";
+
+/* Each colour is named by its job and has a light and a dark value.
+   Components use the names only, so one set of components serves both themes. */
+:root {
+  color-scheme: light;
+
+  --page: #f2f6ef;
+  --surface: #ffffff;
+  --subtle: #f1f5ec;
+  --ink: #10241b;
+  --muted: #4a5c52;
+  --line: #dce5d7;
+  --control-line: #84958a;
+  --link: #0b5d3f;
+  --link-hover: #083f2b;
+  --primary: #0e4a35;
+  --on-primary: #ffffff;
+
+  /* Statuses: background and text */
+  --warn-bg: #ffe3b0;
+  --warn: #6b4300;
+  --info-bg: #d3e6ff;
+  --info: #12457f;
+  --ok-bg: #cff3d2;
+  --ok: #0f5427;
+  --bad-bg: #ffd8ce;
+  --bad: #8a2410;
+  --bad-solid: #a62c14;
+  --on-bad-solid: #ffffff;
+  --neutral-bg: #e6eae4;
+  --neutral: #3d4c43;
+
+  /* Status cards on My proposals */
+  --warn-card: #fff6e0;
+  --warn-card-line: #f2c26b;
+  --bad-card: #fff0ec;
+  --bad-card-line: #f4a897;
+  --ok-card: #eefaef;
+  --ok-card-line: #9fd8a7;
+
+  /* Sidebar */
+  --rail: #0c3527;
+  --rail-active: #1a4a38;
+  --rail-muted: #b4cdbf;
+
+  /* Bright areas: login and client header (hero), action panels (panel) */
+  --hero: #c9f26b;
+  --panel: #c9f26b;
+  --bright-ink: #10241b;
+  --bright-muted: #2f4a1e;
+  --bright-action: #10241b;
+  --on-bright-action: #ffffff;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --page: #0b1410;
+  --surface: #14211b;
+  --subtle: #1c2d25;
+  --ink: #eef5ef;
+  --muted: #a9baaf;
+  --line: #2a3d33;
+  --control-line: #71877b;
+  --link: #c9f26b;
+  --link-hover: #e0fa9f;
+  --primary: #c9f26b;
+  --on-primary: #10241b;
+
+  --warn-bg: #46300a;
+  --warn: #ffcf73;
+  --info-bg: #15355a;
+  --info: #acd3ff;
+  --ok-bg: #15452a;
+  --ok: #93e8ad;
+  --bad-bg: #4d1d12;
+  --bad: #ffb4a0;
+  --bad-solid: #ffb4a0;
+  --on-bad-solid: #3a1108;
+  --neutral-bg: #2a3a32;
+  --neutral: #c8d5cc;
+
+  --warn-card: #33280f;
+  --warn-card-line: #6b5220;
+  --bad-card: #3a1a12;
+  --bad-card-line: #7a3424;
+  --ok-card: #12331f;
+  --ok-card-line: #2e6b44;
+
+  --rail: #0f1c16;
+  --rail-active: #1f3329;
+  --rail-muted: #a9baaf;
+
+  --hero: #11402e;
+  --panel: #1b4d38;
+  --bright-ink: #f2faef;
+  --bright-muted: #c3dbcb;
+  --bright-action: #c9f26b;
+  --on-bright-action: #10241b;
+}
+
+@theme inline {
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+  --font-heading: var(--font-bricolage), "Arial Narrow", system-ui, sans-serif;
+
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-subtle: var(--subtle);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-control-line: var(--control-line);
+  --color-link: var(--link);
+  --color-link-hover: var(--link-hover);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+
+  --color-warn-bg: var(--warn-bg);
+  --color-warn: var(--warn);
+  --color-info-bg: var(--info-bg);
+  --color-info: var(--info);
+  --color-ok-bg: var(--ok-bg);
+  --color-ok: var(--ok);
+  --color-bad-bg: var(--bad-bg);
+  --color-bad: var(--bad);
+  --color-bad-solid: var(--bad-solid);
+  --color-on-bad-solid: var(--on-bad-solid);
+  --color-neutral-bg: var(--neutral-bg);
+  --color-neutral: var(--neutral);
+
+  --color-warn-card: var(--warn-card);
+  --color-warn-card-line: var(--warn-card-line);
+  --color-bad-card: var(--bad-card);
+  --color-bad-card-line: var(--bad-card-line);
+  --color-ok-card: var(--ok-card);
+  --color-ok-card-line: var(--ok-card-line);
+
+  --color-rail: var(--rail);
+  --color-rail-active: var(--rail-active);
+  --color-rail-muted: var(--rail-muted);
+
+  --color-hero: var(--hero);
+  --color-panel: var(--panel);
+  --color-bright-ink: var(--bright-ink);
+  --color-bright-muted: var(--bright-muted);
+  --color-bright-action: var(--bright-action);
+  --color-on-bright-action: var(--on-bright-action);
+
+  /* The same in both themes */
+  --color-lime: #c9f26b;
+  --color-lime-ink: #10241b;
+  --color-focus: #3e8ee0;
+}
+
+@layer base {
+  body {
+    background: var(--page);
+    color: var(--ink);
+  }
+
+  a {
+    color: var(--link);
+  }
+
+  a:hover {
+    color: var(--link-hover);
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  ::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  :is(a, button, input, textarea):focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Login, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Figtree,system-ui,sans-serif;background:#0B1410;color-scheme:dark}
+a{color:#C9F26B}a:hover{color:#E0FA9F}
+button{font-family:inherit;cursor:pointer}
+::placeholder{color:#A9BAAF;opacity:1}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #3E8EE0;outline-offset:2px}
+.btn{transition:filter .15s}.btn:hover{filter:brightness(1.1)}
+.lift,.role{transition:transform .15s}.lift:hover,.role:hover{transform:translateY(-2px)}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:none!important}
+.first>section:first-child{border-top:none!important}
+@media(max-width:860px){.fill{order:-1}.rail{gap:14px!important;padding:16px!important}.railnav{flex-direction:row!important;flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.btn,.lift,.role{transition:none}}
+</style>
+</helmet>
+<div style="min-height: 820px; display: flex; flex-wrap: wrap; font-family: Figtree, system-ui, sans-serif; color: #EEF5EF; background: #14211B">
+<section style="flex: 1 1 460px; min-width: 0; box-sizing: border-box; padding: 40px clamp(24px, 4vw, 56px); background: #11402E; color: #F2FAEF; display: flex; flex-direction: column; justify-content: space-between; gap: 32px">
+<div style="display: flex; align-items: center; gap: 11px; font-family: 'Bricolage Grotesque', 'Arial Narrow', system-ui, sans-serif; font-size: 20px; font-weight: 700"><span style="flex: none; width: 38px; height: 38px; border-radius: 12px; background: #C9F26B; color: #10241B; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v16M17 4 7.5 11.5M10 10c4 0 2 7 7.5 8"></path></svg></span><span>Koya Proposals</span></div>
+<svg viewBox="0 0 600 330" role="img" aria-label="Scribbled call notes turning into a neat, approved proposal" style="width: 100%; max-width: 600px; height: auto; display: block">
+<circle cx="150" cy="170" r="150" fill="#1B5A41"></circle>
+<g transform="rotate(-9 140 180)"><rect x="40" y="70" width="200" height="220" rx="16" fill="#2F6FA8"></rect></g>
+<g transform="rotate(5 420 165)"><rect x="300" y="20" width="230" height="286" rx="18" fill="#F2FAEF"></rect>
+<rect x="328" y="100" width="172" height="9" rx="4.5" fill="#A9C0B0"></rect><rect x="328" y="122" width="150" height="9" rx="4.5" fill="#A9C0B0"></rect><rect x="328" y="144" width="164" height="9" rx="4.5" fill="#A9C0B0"></rect>
+<rect x="328" y="176" width="96" height="26" rx="8" fill="#FFC84A"></rect>
+<rect x="328" y="224" width="120" height="9" rx="4.5" fill="#A9C0B0"></rect><rect x="328" y="246" width="80" height="9" rx="4.5" fill="#A9C0B0"></rect></g>
+<path d="M62 128c22-34 48-26 38 4s-34 24-18-4 52-30 46 0-32 26-14-4 50-30 46 0-28 24-12-2M76 192c18-30 44-24 36 2s-30 20-14-6 48-26 42 2-30 22-12-6 46-28 44 0c-2 28 40 6 62-34 22-40 50-68 104-74" fill="none" stroke="#C9F26B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M340 73 L 470 84" fill="none" stroke="#10241B" stroke-width="9" stroke-linecap="round"></path>
+<circle cx="508" cy="262" r="46" fill="#FF7A59"></circle><path d="M487 263l15 15 28-31" fill="none" stroke="#10241B" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<div style="display: flex; flex-direction: column; gap: 14px">
+<p style="margin: 0; max-width: 520px; font-family: 'Bricolage Grotesque', 'Arial Narrow', system-ui, sans-serif; font-size: clamp(34px, 4.2vw, 54px); line-height: 1.02; font-weight: 700; letter-spacing: -0.035em; text-wrap: balance">Messy call notes in. Clear proposals out.</p>
+<p style="margin: 0; max-width: 460px; font-size: 16px; line-height: 1.5; color: #C3DBCB">Claude writes the draft and flags what's missing. A manager approves it before the client sees anything.</p>
+</div>
+</section>
+<section style="flex: 1 1 460px; min-width: 0; box-sizing: border-box; padding: 32px clamp(20px, 4vw, 56px) 40px; display: flex; flex-direction: column; gap: 32px">
+<div style="align-self: flex-end"><div role="group" aria-label="Theme" style="display: flex; gap: 4px; padding: 4px; background: #1C2D25; border-radius: 14px"><a href="B-Login-light.dc.html" style="flex: 1 1 0; min-height: 44px; padding: 0 14px; display: flex; align-items: center; justify-content: center; gap: 7px; border-radius: 10px; font-size: 13px; font-weight: 600; text-decoration: none; color: #A9BAAF"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M8 5.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6M8 1.2v1.2M8 13.6v1.2M1.2 8h1.2M13.6 8h1.2M3.2 3.2l.8.8M12 12l.8.8M3.2 12.8l.8-.8M12 4l.8-.8"></path></svg><span>Light</span></a><a href="B-Login-dark.dc.html" aria-current="true" style="flex: 1 1 0; min-height: 44px; padding: 0 14px; display: flex; align-items: center; justify-content: center; gap: 7px; border-radius: 10px; font-size: 13px; font-weight: 600; text-decoration: none; background: #C9F26B; color: #10241B"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M13.3 9.6A5.7 5.7 0 0 1 6.4 2.7a5.7 5.7 0 1 0 6.9 6.9z"></path></svg><span>Dark</span></a></div></div>
+<form style="width: 100%; max-width: 400px; margin: auto; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 6px"><h1 style="margin: 0; font-family: 'Bricolage Grotesque', 'Arial Narrow', system-ui, sans-serif; font-size: 36px; line-height: 1.1; font-weight: 700; letter-spacing: -0.025em">Welcome back</h1><p style="margin: 0; font-size: 16px; line-height: 1.5; color: #A9BAAF">Sign in with your work email.</p></div>
+<div style="display: flex; flex-direction: column; gap: 7px"><label for="email" style="font-size: 14px; font-weight: 600">Work email</label><input id="email" type="email" placeholder="you@koyatalent.com" autocomplete="email" style="width: 100%; box-sizing: border-box; min-height: 46px; padding: 0 14px; border: 1px solid #71877B; border-radius: 12px; background: #14211B; color: #EEF5EF; font-size: 15px; font-family: inherit"></div>
+<div style="display: flex; flex-direction: column; gap: 7px"><div style="display: flex; justify-content: space-between; gap: 12px"><label for="password" style="font-size: 14px; font-weight: 600">Password</label><a href="#" style="font-size: 14px; font-weight: 600; text-decoration: none">Forgot password?</a></div>
+<div style="position: relative"><input id="password" type="{{ pwType }}" autocomplete="current-password" placeholder="Your password" style="width: 100%; box-sizing: border-box; min-height: 46px; padding: 0 14px; border: 1px solid #71877B; border-radius: 12px; background: #14211B; color: #EEF5EF; font-size: 15px; font-family: inherit; padding-right: 74px"><button type="button" onClick="{{ togglePw }}" style="position: absolute; right: 1px; top: 1px; height: 44px; padding: 0 14px; border: none; border-radius: 11px; background: transparent; color: #C9F26B; font-size: 14px; font-weight: 600">{{ pwLabel }}</button></div></div>
+<a class="btn" href="B-Proposals-dark.dc.html" style="min-height: 46px; padding: 0 20px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: #C9F26B; color: #10241B; border: none; border-radius: 12px; font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; min-height: 50px"><span>Sign in</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a>
+<div style="display: flex; align-items: center; gap: 12px; font-size: 13px; color: #A9BAAF"><span style="flex: 1; height: 1px; background: #2A3D33"></span><span>Or sign in as</span><span style="flex: 1; height: 1px; background: #2A3D33"></span></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><a class="role" href="B-Proposals-dark.dc.html" style="min-height: 64px; box-sizing: border-box; padding: 10px 14px; display: flex; align-items: center; gap: 12px; border: 1px solid #71877B; border-radius: 14px; color: #EEF5EF; text-decoration: none"><span style="flex: none; width: 38px; height: 38px; border-radius: 11px; background: #46300A; color: #FFCF73; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3 13l.8-3.2L10.6 3 13 5.4 6.2 12.2z"></path></svg></span><span style="display: flex; flex-direction: column; font-size: 15px; font-weight: 600"><span>Salesperson</span><span style="font-size: 13px; font-weight: 400; color: #A9BAAF">Create and edit proposals</span></span></a><a class="role" href="B-Approval-dark.dc.html" style="min-height: 64px; box-sizing: border-box; padding: 10px 14px; display: flex; align-items: center; gap: 12px; border: 1px solid #71877B; border-radius: 14px; color: #EEF5EF; text-decoration: none"><span style="flex: none; width: 38px; height: 38px; border-radius: 11px; background: #15452A; color: #93E8AD; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3 8.5l3.2 3.2L13 5"></path></svg></span><span style="display: flex; flex-direction: column; font-size: 15px; font-weight: 600"><span>Manager</span><span style="font-size: 13px; font-weight: 400; color: #A9BAAF">Review and approve proposals</span></span></a></div>
+</form>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  state = { show: false };
+  renderVals() {
+    const show = this.state.show;
+    return { pwType: show ? 'text' : 'password', pwLabel: show ? 'Hide' : 'Show', togglePw: () => this.setState({ show: !show }) };
+  }
+}
+</script>
+</body>
+</html>
