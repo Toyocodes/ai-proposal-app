@@ -1,0 +1,64 @@
+export const SECTION_KEYS = [
+  "introduction",
+  "proposed_solution",
+  "deliverables",
+  "timeline",
+  "pricing",
+  "next_steps",
+] as const;
+export type SectionKey = (typeof SECTION_KEYS)[number];
+
+export type ProposalStatus =
+  | "draft"
+  | "needs_input"
+  | "pending_approval"
+  | "approved"
+  | "rejected"
+  | "sent"
+  | "delivery_failed";
+
+/** What the salesperson fills in. An empty string means "not provided". */
+export type ProposalDetails = {
+  client_name: string;
+  client_email: string;
+  company_name: string;
+  /** YYYY-MM-DD */
+  date_of_call: string;
+  client_needs_summary: string;
+  project_scope: string;
+  goals_and_objectives: string;
+  recommended_services: string;
+  proposed_timeline: string;
+  estimated_pricing: string;
+  supporting_material: string;
+};
+
+/** Something in the text that isn't backed by the inputs. A person must resolve it. */
+export type FactCheck = { text: string; reason: string };
+
+export type ProposalSection = { key: SectionKey; body: string; checks: FactCheck[] };
+
+export type ProposalProblem = { code: string; message: string; detail: string };
+
+export type Proposal = {
+  id: string;
+  status: ProposalStatus;
+  salespersonName: string;
+  details: ProposalDetails;
+  /** Empty until Claude has written the draft. */
+  sections: ProposalSection[];
+  claudeNotes: string[];
+  isWriting: boolean;
+  problem: ProposalProblem | null;
+  updatedAt: string;
+};
+
+export type ProposalSummary = {
+  id: string;
+  status: ProposalStatus;
+  companyName: string;
+  clientName: string;
+  isWriting: boolean;
+  hasProblem: boolean;
+  updatedAt: string;
+};

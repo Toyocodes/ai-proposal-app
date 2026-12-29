@@ -56,6 +56,7 @@ Each card names the exact problem, e.g. "Oakline Realty: manager wasn't notified
 - Intake: `client_name`, `client_email`, `company_name`, `date_of_call`, `client_needs_summary`, `project_scope`, `goals_and_objectives`, `recommended_services`, `proposed_timeline`, `estimated_pricing`, `supporting_material`
 - `content_version`: goes up by one on every change, so two open tabs can't overwrite each other
 - `busy_action`, `busy_since`: a short lock while Claude is working. It expires, so a crash can't freeze a proposal
+- `claude_notes`: things Claude wants the salesperson to check. Never shown to the client
 - `last_problem`: the unresolved failure, if any. Feeds the status cards and clears when the step succeeds
 - `created_at`, `updated_at`
 
@@ -156,7 +157,7 @@ Every failure returns the same shape, `{ error: { code, message, canRetry } }`, 
 
 **Settings:** `claude-sonnet-5-5`, structured JSON output (the API enforces the shape), low effort (suits writing tasks and keeps cost down), one automatic retry at most (the Anthropic library defaults to two, so we lower it). Output limits: 8,000 tokens for a full draft and 3,000 for one section, which includes Claude's thinking.
 
-**Cost:** roughly 3 to 5 cents per full draft by my estimate, at $2 per million input tokens and $10 per million output. We confirm it from `ai_usage` in phase 3.
+**Cost:** about 1.5 US cents per full draft, measured over three real drafts in Phase 3 (roughly 2,300 tokens in and 1,100 out, at $2 and $10 per million).
 
 ### What Claude returns
 
@@ -184,7 +185,7 @@ The app adds the title, dates and sign-off, because Claude doesn't need to write
 
 Placeholders look like `[price]`, `[timeline]`, `[project scope]`, `[goals]` and `[deliverables]`.
 
-- **Price and timeline:** Claude always writes the placeholder, even when the value was given.
+- **Price and timeline:** Claude always writes the placeholder, and is never shown the values, so it can't misquote them. If Claude leaves a placeholder out, the app adds it.
 - **Scope, goals, deliverables:** Claude writes normal text if they were given, or the placeholder if blank.
 - **On screen:** a filled placeholder shows the salesperson's exact words. A blank one shows the amber "price missing" marker.
 - **In the panel:** every gap is listed with an input box. Typing fills the draft instantly, with no Claude call and no cost.
@@ -204,7 +205,7 @@ Client name, client email, company, date of call and needs summary are required 
 ### How we check Claude stuck to the facts
 
 1. **Quotes are verified by code.** Each `quote` must really appear in the named field.
-2. **Numbers are scanned by code.** Any number (digits or words), date, amount, percentage or link in the text must appear in the inputs. Names are not scanned, because ordinary ones like Lagos or WhatsApp would cause false alarms.
+2. **Numbers are scanned by code.** Any number (digits or words), date, amount, percentage or link in the text must appear in the inputs. An amount or duration found only in the supporting material is also flagged, because it may belong to another client. Names are not scanned, because ordinary ones like Lagos or WhatsApp would cause false alarms.
 3. **Anything that fails is flagged** as "Check this: '30%' isn't in your notes." Submitting is blocked until the salesperson removes it or clicks "I've checked this". That click is logged.
 4. **A manager reads it** before the client does.
 

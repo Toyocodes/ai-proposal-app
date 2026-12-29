@@ -24,27 +24,30 @@
 - [x] Tables, constraints and indexes, ready for the Team page (admin role, active or not, proposal owner, invitations)
 - [x] Database refuses to remove the last active admin
 - [x] Row level security on every table, and database functions closed to the public
-- [ ] You: run the migration in Supabase
-- [ ] You: turn off public sign-up in Supabase
+- [x] You: run the migration in Supabase
+- [x] You: turn off public sign-up in Supabase
 - [x] Seed script for the three demo accounts
-- [ ] You: run the seed script
+- [x] You: run the seed script
 - [x] Session refresh and page protection (`proxy.ts`)
 - [x] `requireUser` and `requireRole`, which also refuse deactivated people
 - [x] Login page with "Log in as demo salesperson / manager / admin"
 - [x] Sidebar, current user and log out
-- [ ] You: add `DEMO_ADMIN_EMAIL` in Vercel and redeploy
-- [ ] You, on your computer and on Vercel: each demo user reaches their own home page and can't open another's
+- [x] You: add `DEMO_ADMIN_EMAIL` in Vercel and redeploy
+- [x] You, on your computer and on Vercel: each demo user reaches their own home page and can't open another's
+- [x] Fixes: avatar no longer covered by the Next.js "N" badge, clear Log out button, "Page not found" page
 
 ## Phase 3: Form and generation (Tuesday)
 
-- [ ] Intake form in four groups with the draft checklist
-- [ ] Create-proposal route with server checks
-- [ ] Claude prompt and structured sections
-- [ ] Placeholders and `findGaps()`
-- [ ] Fact check: numbers, amounts, dates, percentages, links and quotes
-- [ ] Usage log, output limits, daily cap, at most one retry
-- [ ] Failed draft keeps the form and explains what happened
-- [ ] Check: test scenarios 1, 2 and 3 pass
+- [x] Intake form in four groups with the draft checklist
+- [x] Create-proposal route with server checks
+- [x] Claude prompt and structured sections
+- [x] Placeholders and `findGaps()`
+- [x] Fact check: numbers, amounts, dates, percentages, links and quotes
+- [x] Usage log, output limits, daily cap, at most one retry
+- [x] Failed draft keeps the form and explains what happened
+- [x] Scenarios 1, 2 and 3 pass with real Claude drafts on a test database (the server refusing Submit comes in Phase 5)
+- [ ] You: run `0002_create_and_draft.sql` in Supabase
+- [ ] You: scenarios 1, 2 and 3 pass on your computer and on the public link
 
 ## Phase 4: Edit and regenerate (Tuesday)
 

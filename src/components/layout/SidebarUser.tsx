@@ -15,8 +15,9 @@ function initials(name: string) {
 
 export function SidebarUser({ user }: { user: Pick<CurrentUser, "fullName" | "role"> }) {
   const logout = useLogout();
+  const leaving = logout.isPending || logout.isSuccess;
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3">
       {logout.error && (
         <p role="alert" className="px-1 text-[13px]">
           You&apos;re still logged in. {logout.error.message}
@@ -33,17 +34,17 @@ export function SidebarUser({ user }: { user: Pick<CurrentUser, "fullName" | "ro
           <span className="wrap-anywhere">{user.fullName}</span>
           <span className="text-[13px] font-normal text-rail-muted">{ROLE_LABEL[user.role]}</span>
         </span>
-        <button
-          type="button"
-          aria-label="Log out"
-          title="Log out"
-          disabled={logout.isPending || logout.isSuccess}
-          onClick={() => logout.mutate()}
-          className="ml-auto flex size-11 flex-none items-center justify-center rounded-xl text-rail-muted enabled:hover:text-white disabled:opacity-60"
-        >
-          <Icon name="logout" size={18} strokeWidth={1.5} />
-        </button>
       </div>
+      <button
+        type="button"
+        disabled={leaving}
+        aria-busy={leaving}
+        onClick={() => logout.mutate()}
+        className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-rail-muted text-sm font-semibold text-white enabled:hover:bg-rail-active disabled:opacity-60"
+      >
+        <Icon name="logout" />
+        <span>{leaving ? "Logging out…" : "Log out"}</span>
+      </button>
     </div>
   );
 }
