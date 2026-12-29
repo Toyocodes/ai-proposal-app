@@ -3,37 +3,45 @@
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { TwoColumns } from "@/components/ui/TwoColumns";
 import { useIntakeForm } from "@/hooks/intake-form/useIntakeForm";
 import { ClientFields } from "./ClientFields";
 import { DraftChecklist } from "./DraftChecklist";
+import { MissingDetails } from "./MissingDetails";
 import { NeedsFields } from "./NeedsFields";
 import { NotesField } from "./NotesField";
 import { TermsFields } from "./TermsFields";
 
 export function IntakeForm({ salespersonName }: { salespersonName: string }) {
-  const { details, field, submit, hasErrors, saveError, stage } = useIntakeForm();
+  const { details, field, submit, gaps, fillGaps, generateAnyway, hasErrors, saveError, stage } = useIntakeForm();
   const busy = stage !== "editing";
 
   const side = (
     <Card title="Draft checklist">
       <DraftChecklist details={details} />
-      {saveError && <Alert tone="bad">{saveError}</Alert>}
+      <ErrorNotice error={saveError} />
       {hasErrors && <Alert tone="bad">Check the fields marked in red.</Alert>}
-      <Button
-        type="submit"
-        size="large"
-        trailingIcon="arrowRight"
-        busy={busy}
-        busyLabel={stage === "writing" ? "Claude is writing…" : "Saving…"}
-      >
-        Generate proposal
-      </Button>
-      <p role="status" className="text-sm leading-normal text-muted">
-        {stage === "writing"
-          ? "Your details are saved. The draft usually takes under a minute."
-          : "You can generate now. Claude marks blank details as missing and never guesses them."}
-      </p>
+      {gaps.length > 0 ? (
+        <MissingDetails gaps={gaps} onFill={fillGaps} onGenerate={generateAnyway} />
+      ) : (
+        <>
+          <Button
+            type="submit"
+            size="large"
+            trailingIcon="arrowRight"
+            busy={busy}
+            busyLabel={stage === "writing" ? "Claude is writing…" : "Saving…"}
+          >
+            Generate proposal
+          </Button>
+          <p role="status" className="text-sm leading-normal text-muted">
+            {stage === "writing"
+              ? "Your details are saved. The draft usually takes under a minute."
+              : "You can generate now. Claude marks blank details as missing and never guesses them."}
+          </p>
+        </>
+      )}
     </Card>
   );
 

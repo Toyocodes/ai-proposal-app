@@ -1,8 +1,8 @@
 "use client";
 
-import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { useProposals } from "@/hooks/proposals/useProposals";
 import { ProposalsTable } from "./ProposalsTable";
 
@@ -13,7 +13,7 @@ export function ProposalsList() {
   if (!data) {
     return (
       <Card title="All proposals">
-        <Alert tone="bad">We couldn&apos;t load your proposals. {error?.message}</Alert>
+        <ErrorNotice error={error} />
         <Button className="self-start" icon="refresh" busy={isFetching} onClick={() => refetch()}>
           Try again
         </Button>

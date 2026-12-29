@@ -2,8 +2,10 @@
 export type ApiErrorBody = {
   error: {
     code: string;
-    /** Plain language, ready to show on screen. */
+    /** Plain language: what failed and why, ready to show on screen. Never just a status code. */
     message: string;
     canRetry: boolean;
+    /** The exact technical error, for logged-in staff only. */
+    detail?: string;
   };
 };

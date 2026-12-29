@@ -3,9 +3,9 @@
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { TechnicalDetails } from "@/components/ui/TechnicalDetails";
 import { useGenerateProposal } from "@/hooks/generate-proposal/useGenerateProposal";
 import type { Proposal } from "@/types/proposal";
-import { TechnicalDetails } from "../shared/TechnicalDetails";
 
 /** Shown until there is a draft: while Claude writes, after a failure, or if writing never started. */
 export function NoDraftPanel({ proposal }: { proposal: Proposal }) {
@@ -21,19 +21,21 @@ export function NoDraftPanel({ proposal }: { proposal: Proposal }) {
     );
   }
 
-  const { problem } = proposal;
-  const message = problem?.message ?? generate.error?.message;
+  // The latest attempt first. After a reload, only the recorded problem is left.
+  const problem = generate.error ?? proposal.problem;
   return (
-    <Card title={message ? "The draft wasn't written" : "No draft yet"}>
-      {message ? <Alert tone="bad">{message}</Alert> : <p className="text-muted">Your details are saved.</p>}
+    <Card title={problem ? "The draft wasn't written" : "No draft yet"}>
+      {problem ? <Alert tone="bad">{problem.message}</Alert> : <p className="text-muted">Your details are saved.</p>}
       <Button
         className="self-start"
-        icon={message ? "refresh" : undefined}
+        icon={problem ? "refresh" : undefined}
         onClick={() => generate.mutate(proposal.id)}
       >
-        {message ? "Try again" : "Generate proposal"}
+        {problem ? "Try again" : "Generate proposal"}
       </Button>
-      {problem && <TechnicalDetails>{problem.detail}</TechnicalDetails>}
+      {problem && "detail" in problem && typeof problem.detail === "string" && (
+        <TechnicalDetails>{problem.detail}</TechnicalDetails>
+      )}
     </Card>
   );
 }

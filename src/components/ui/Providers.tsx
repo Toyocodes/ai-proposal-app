@@ -8,7 +8,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     () =>
       new QueryClient({
         defaultOptions: {
-          queries: { retry: 1, staleTime: 10_000 },
+          queries: { retry: 1, staleTime: 30_000 },
           // Actions such as generate or send must never repeat by themselves.
           mutations: { retry: false },
         },

@@ -40,14 +40,28 @@ export type ProposalSection = { key: SectionKey; body: string; checks: FactCheck
 
 export type ProposalProblem = { code: string; message: string; detail: string };
 
+export type ActivityEntry = {
+  id: number;
+  message: string;
+  actorName: string;
+  level: "info" | "warning" | "error";
+  /** The exact technical error, if there was one. */
+  detail: string | null;
+  at: string;
+};
+
 export type Proposal = {
   id: string;
+  /** Goes up with every change, so an old tab can't overwrite newer text. */
+  version: number;
   status: ProposalStatus;
   salespersonName: string;
   details: ProposalDetails;
   /** Empty until Claude has written the draft. */
   sections: ProposalSection[];
   claudeNotes: string[];
+  /** Newest first. */
+  activity: ActivityEntry[];
   isWriting: boolean;
   problem: ProposalProblem | null;
   updatedAt: string;

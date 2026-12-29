@@ -2,7 +2,7 @@
 
 import { useMutation } from "@tanstack/react-query";
 import type { LoginResult } from "@/hooks/login/useLogin";
-import { postJson } from "@/lib/api/postJson";
+import { postJson } from "@/lib/api/sendJson";
 import type { Role } from "@/types/user";
 
 export function useDemoLogin(next: string | null) {

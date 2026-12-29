@@ -46,20 +46,27 @@
 - [x] Usage log, output limits, daily cap, at most one retry
 - [x] Failed draft keeps the form and explains what happened
 - [x] Scenarios 1, 2 and 3 pass with real Claude drafts on a test database (the server refusing Submit comes in Phase 5)
-- [ ] You: run `0002_create_and_draft.sql` in Supabase
+- [x] You: run `0002_create_and_draft.sql` in Supabase
+- [x] You: test locally, which found the four fixes below
+- [x] Fix: supporting material that doesn't match the scope is left out, with a note to the salesperson
+- [x] Fix: the proposal page no longer fetches the same proposal again after generating
+- [x] Fix: the form asks about blank details before calling Claude
+- [x] Fix: every error so far says why it happened, with "Technical details" underneath
 - [ ] You: scenarios 1, 2 and 3 pass on your computer and on the public link
 
 ## Phase 4: Edit and regenerate (Tuesday)
 
-- [ ] Proposal screen with six sections, showing "Date of call" and "Prepared: set when approved"
-- [ ] "Details to fill in" panel that updates the draft without calling Claude
-- [ ] Edit a section by hand
-- [ ] Regenerate one section with an instruction
-- [ ] "Check this" items that block submitting until resolved
-- [ ] Correct client details after drafting
-- [ ] Protection against two tabs overwriting each other
-- [ ] Activity list
-- [ ] Check: test scenario 4 passes
+- [x] Proposal screen matching mockup 04, showing "Date of call" and "Prepared: set when approved"
+- [x] "Details to fill in" panel that updates the draft without calling Claude
+- [x] Edit a section by hand
+- [x] Regenerate one section with an instruction
+- [x] "Check this" items that count as unfinished until removed or confirmed (the server refusing Submit comes in Phase 5)
+- [x] Correct client details after drafting
+- [x] Protection against two tabs overwriting each other
+- [x] Claude's notes and the Activity list
+- [x] Test scenario 4 passes on a test database (hand edit checked with a stand-in for Claude, regenerating also with real Claude)
+- [ ] You: run `0003_edit_and_regenerate.sql` in Supabase
+- [ ] You: test scenario 4 passes on your computer and on the public link
 
 ## Phase 5: Approval (Tuesday)
 
@@ -67,7 +74,9 @@
 - [ ] Frozen snapshot for the manager
 - [ ] Manager email with a link to the approval page
 - [ ] "Manager wasn't notified" message and Email again
-- [ ] Approvals list and approval page
+- [ ] Approvals list: oldest first, with company, salesperson, price, how long it has waited, and a count like "3 waiting"
+- [ ] Approvals list: 10 rows per page
+- [ ] Approval page
 - [ ] Approve, and reject with a required comment
 - [ ] Nobody can approve their own proposal
 - [ ] Salesperson emailed either way
@@ -97,9 +106,10 @@
 
 ## Phase 8: My proposals and failures (Wednesday)
 
-- [ ] Four status cards
-- [ ] Proposals table with filters
-- [ ] Every failure in PLAN.md section 5 shown, logged and on a card
+- [ ] Four status cards, matching mockup 02
+- [ ] Proposals table matching mockup 02: avatars, "Next step" column and filters
+- [ ] Proposals table: 10 rows per page, with counts that cover every row
+- [ ] Every failure in PLAN.md section 5 shown with its reason, logged and on a card
 - [ ] Alert email when the database itself fails
 - [ ] `SIMULATE_FAILURE` for testing, ignored on the live site
 - [ ] Check: test scenario 7 passes
@@ -115,6 +125,7 @@
 ## Phase 10: Team page (only after all 7 tests pass on the public link)
 
 - [ ] People list with role and status: active, invited, deactivated
+- [ ] People list: 10 rows per page
 - [ ] Add a person: admins add any role, managers add salespeople only
 - [ ] Invitation email through our Gmail code, and Send a new link
 - [ ] Set-password page

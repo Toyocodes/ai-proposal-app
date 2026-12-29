@@ -1,6 +1,7 @@
 import "server-only";
 import { isAuthRetryableFetchError, type SupabaseClient } from "@supabase/supabase-js";
 import { cache } from "react";
+import { DatabaseError } from "@/lib/errors/DatabaseError";
 import { createSessionClient } from "@/lib/supabase/sessionClient";
 import type { CurrentUser } from "@/types/user";
 
@@ -11,7 +12,7 @@ export async function readProfile(supabase: SupabaseClient, id: string): Promise
     .select("id, full_name, email, role, is_active, is_demo")
     .eq("id", id)
     .maybeSingle();
-  if (error) throw new Error(`Couldn't read the profile: ${error.message}`);
+  if (error) throw new DatabaseError("Reading the profile failed", error);
   if (!data) return null;
 
   return {

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { useCreateProposal } from "@/hooks/create-proposal/useCreateProposal";
 import { useGenerateProposal } from "@/hooks/generate-proposal/useGenerateProposal";
+import { findGaps, type Gap } from "@/lib/proposals/findGaps";
 import { intakeSchema } from "@/lib/proposals/intakeSchema";
 import type { ProposalDetails } from "@/types/proposal";
 
@@ -28,6 +29,7 @@ export function useIntakeForm() {
   const router = useRouter();
   const [details, setDetails] = useState(EMPTY);
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
+  const [gaps, setGaps] = useState<Gap[]>([]);
   const create = useCreateProposal();
   const generate = useGenerateProposal();
 
@@ -40,11 +42,12 @@ export function useIntakeForm() {
     onChange: (event: { target: { value: string } }) => {
       setDetails((current) => ({ ...current, [name]: event.target.value }));
       setErrors((current) => ({ ...current, [name]: undefined }));
+      setGaps([]);
     },
   });
 
-  function submit(event: FormEvent) {
-    event.preventDefault();
+  /** Nothing is sent to Claude until the person has seen what is blank and said to go ahead. */
+  function send(acceptGaps: boolean) {
     const checked = intakeSchema.safeParse(details);
     if (!checked.success) {
       const found: typeof errors = {};
@@ -53,6 +56,9 @@ export function useIntakeForm() {
       document.getElementById(String(checked.error.issues[0].path[0]))?.focus();
       return;
     }
+    const missing = findGaps(checked.data);
+    if (missing.length > 0 && !acceptGaps) return setGaps(missing);
+    setGaps([]);
     create.mutate(checked.data, {
       // Saved from here on. If Claude fails, the proposal page explains it and offers Try again.
       onSuccess: ({ id }) => generate.mutate(id, { onSettled: () => router.push(`/proposals/${id}`) }),
@@ -62,9 +68,18 @@ export function useIntakeForm() {
   return {
     details,
     field,
-    submit,
+    submit: (event: FormEvent) => {
+      event.preventDefault();
+      send(false);
+    },
+    gaps,
+    fillGaps: () => {
+      document.getElementById(gaps[0].field)?.focus();
+      setGaps([]);
+    },
+    generateAnyway: () => send(true),
     hasErrors: Object.values(errors).some(Boolean),
-    saveError: create.error?.message ?? null,
+    saveError: create.error,
     stage: create.isSuccess ? ("writing" as const) : create.isPending ? ("saving" as const) : ("editing" as const),
   };
 }

@@ -1,24 +1,15 @@
 import "server-only";
 import { RouteError } from "@/lib/api/RouteError";
 import { generateDraft } from "@/lib/claude/generateDraft";
+import { explainFailure, technicalDetail } from "@/lib/errors/explainFailure";
 import { callDatabase } from "@/lib/supabase/callDatabase";
 import type { Proposal } from "@/types/proposal";
-import { findGaps } from "./findGaps";
-
-const DAILY_CLAUDE_LIMIT = 40;
-const FAILED = "Claude couldn't write the draft. Your details are saved. Try again.";
-
-const REFUSALS: Record<string, [status: number, message: string]> = {
-  not_allowed: [403, "Your account isn't allowed to do this."],
-  not_found: [404, "We couldn't find this proposal."],
-  already_drafted: [409, "This proposal already has a draft. Reload to see it."],
-  busy: [409, "Claude is already writing this draft. Give it a minute."],
-  daily_limit: [429, "You've reached today's limit for Claude drafts. Your details are saved, so you can try again tomorrow."],
-};
+import { countIssues, statusFor } from "./countIssues";
+import { DAILY_CLAUDE_LIMIT, throwIfRefused } from "./refusals";
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-function describeDraft(gaps: number, checks: number) {
+function describeDraft({ gaps, checks }: { gaps: number; checks: number }) {
   const issues = [
     gaps && count(gaps, "detail missing", "details missing"),
     checks && count(checks, "fact to check", "facts to check"),
@@ -33,10 +24,7 @@ export async function draftProposal(actorId: string, proposal: Proposal): Promis
     ...base,
     p_daily_limit: DAILY_CLAUDE_LIMIT,
   });
-  if ("error" in started) {
-    const [status, message] = REFUSALS[started.error] ?? [500, FAILED];
-    throw new RouteError(status, started.error, message);
-  }
+  throwIfRefused(started);
 
   const result = await generateDraft(proposal.details);
   const tokens = {
@@ -44,30 +32,30 @@ export async function draftProposal(actorId: string, proposal: Proposal): Promis
     p_input_tokens: result.usage.input,
     p_output_tokens: result.usage.output,
   };
-  const fail = (reason: string, detail: string) => {
+  const fail = async (reason: string, message: string, detail: string, canRetry: boolean) => {
     console.error(`[claude] draft for ${proposal.id} failed (${reason}): ${detail}`);
-    return callDatabase("fail_draft", { ...base, ...tokens, p_outcome: reason, p_message: FAILED, p_detail: detail });
+    await callDatabase("fail_draft", { ...base, ...tokens, p_outcome: reason, p_message: message, p_detail: detail });
+    return new RouteError(502, "draft_failed", message, canRetry, detail);
   };
 
   if (!result.ok) {
-    await fail(result.reason, result.detail);
-    throw new RouteError(502, "claude_failed", FAILED, true);
+    const { reason, explanation, detail, canRetry } = result;
+    const message = `Claude couldn't write the draft because ${explanation}. Your details are saved.`;
+    throw await fail(reason, message, detail, canRetry);
   }
 
   const { sections, notes } = result.value;
-  const gaps = findGaps(proposal.details).length;
-  const checks = sections.reduce((total, section) => total + section.checks.length, 0);
   try {
     await callDatabase("save_draft", {
       ...base,
       ...tokens,
       p_sections: sections,
       p_notes: notes,
-      p_status: gaps + checks > 0 ? "needs_input" : "draft",
-      p_message: describeDraft(gaps, checks),
+      p_status: statusFor(proposal.details, sections),
+      p_message: describeDraft(countIssues(proposal.details, sections)),
     });
   } catch (error) {
-    await fail("save_failed", error instanceof Error ? error.message : String(error));
-    throw new RouteError(500, "save_failed", FAILED, true);
+    const message = `Claude wrote the draft, but we couldn't save it because ${explainFailure(error)}. Your details are saved.`;
+    throw await fail("save_failed", message, technicalDetail(error), true);
   }
 }

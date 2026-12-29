@@ -2,17 +2,17 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { proposalKey } from "@/hooks/proposal/useProposal";
-import { postJson } from "@/lib/api/postJson";
+import { useStoreProposal } from "@/hooks/proposal/useStoreProposal";
+import { postJson } from "@/lib/api/sendJson";
+import type { Proposal } from "@/types/proposal";
 
-/** Asks Claude for a draft. Either way, the proposal is reloaded to show what really happened. */
+/** Asks Claude for a draft. If that fails, the proposal is read once more to show what was recorded. */
 export function useGenerateProposal() {
   const queryClient = useQueryClient();
+  const store = useStoreProposal();
   return useMutation({
-    mutationFn: (id: string) => postJson<{ ok: true }>(`/api/proposals/${id}/generate`, {}),
-    onSettled: (_data, _error, id) =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: proposalKey(id) }),
-        queryClient.invalidateQueries({ queryKey: ["proposals"] }),
-      ]),
+    mutationFn: (id: string) => postJson<Proposal>(`/api/proposals/${id}/generate`, {}),
+    onSuccess: store,
+    onError: (_error, id) => queryClient.invalidateQueries({ queryKey: proposalKey(id) }),
   });
 }

@@ -1,4 +1,4 @@
-import type { ProposalDetails, SectionKey } from "@/types/proposal";
+import type { FactCheck, ProposalDetails, SectionKey } from "@/types/proposal";
 
 /**
  * Details that may be blank on the form. Claude writes the token, and the app shows the
@@ -39,4 +39,28 @@ export function fillPlaceholders(text: string, details: ProposalDetails): TextPa
         ? { kind: "filled", text: value }
         : { kind: "missing", text: `${placeholder.label.toLowerCase()} missing` };
     });
+}
+
+/** Accepts "[Price]" as "[price]". */
+export function tidyTokens(text: string): string {
+  return text.replace(/\[[^\]\n]+\]/g, (token) => {
+    const lower = token.toLowerCase();
+    return PLACEHOLDERS.some((placeholder) => placeholder.token === lower) ? lower : token;
+  });
+}
+
+/** Tokens a section has to keep, so the text and the panel can't disagree. */
+export function missingTokens(key: SectionKey, text: string, details: ProposalDetails): Placeholder[] {
+  return PLACEHOLDERS.filter(
+    ({ section, field, token }) =>
+      section === key && (ALWAYS_PLACEHOLDER.includes(field) || !details[field].trim()) && !text.includes(token),
+  );
+}
+
+/** Square brackets that aren't one of our tokens, e.g. "[start date]". */
+export function findUnfinishedBlanks(text: string): FactCheck[] {
+  const found = new Set(text.match(/\[[^\]\n]+\]/g));
+  return [...found]
+    .filter((blank) => !PLACEHOLDERS.some(({ token }) => token === blank))
+    .map((blank) => ({ text: blank, reason: "This is an unfinished blank in the text." }));
 }

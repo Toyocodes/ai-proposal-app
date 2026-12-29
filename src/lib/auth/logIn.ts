@@ -1,6 +1,7 @@
 import "server-only";
 import type { AuthError } from "@supabase/supabase-js";
 import { RouteError } from "@/lib/api/RouteError";
+import { explainFailure } from "@/lib/errors/explainFailure";
 import { createSessionClient } from "@/lib/supabase/sessionClient";
 import type { CurrentUser } from "@/types/user";
 import { readProfile } from "./getCurrentUser";
@@ -16,7 +17,7 @@ function toRouteError(error: AuthError): RouteError {
       return new RouteError(429, "too_many_tries", "Too many login attempts. Wait a minute and try again.", true);
     default:
       console.error("[auth] login failed", error);
-      return new RouteError(502, "login_unavailable", "We couldn't log you in right now. Please try again.", true);
+      return new RouteError(502, "login_unavailable", `We couldn't log you in because ${explainFailure(error)}.`, true);
   }
 }
 

@@ -9,7 +9,7 @@ const loginSchema = z.object({
   password: z.string("Enter your password.").min(1, "Enter your password.").max(200, "That password is too long."),
 });
 
-export const POST = apiRoute(async (request) => {
+export const POST = apiRoute({ doing: "log you in", isPublic: true }, async (request) => {
   const { email, password } = await readBody(request, loginSchema);
   const user = await logIn(email, password);
   return Response.json({ home: HOME_FOR_ROLE[user.role] });

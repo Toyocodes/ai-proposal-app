@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { postJson } from "@/lib/api/postJson";
+import { postJson } from "@/lib/api/sendJson";
 
 export type LoginResult = { home: string };
 

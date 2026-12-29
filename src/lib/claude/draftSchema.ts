@@ -13,20 +13,38 @@ export const SOURCE_FIELDS = [
   "supporting_material",
 ] as const satisfies (keyof ProposalDetails)[];
 
-export const draftedSectionSchema = z.object({
-  body: z.string(),
-  sources: z.array(z.object({ claim: z.string(), field: z.enum(SOURCE_FIELDS), quote: z.string() })),
+const sectionSchema = <Field extends string>(fields: readonly [Field, ...Field[]]) =>
+  z.object({
+    body: z.string(),
+    sources: z.array(z.object({ claim: z.string(), field: z.enum(fields), quote: z.string() })),
+  });
+
+export type DraftedSection = { body: string; sources: { claim: string; field: string; quote: string }[] };
+
+/** Claude decides this first, before it writes anything. */
+const supportingMaterialSchema = z.object({
+  fit: z.enum(["none_given", "fits", "partly_fits", "does_not_fit"]),
+  left_out_note: z.string(),
 });
-export type DraftedSection = z.infer<typeof draftedSectionSchema>;
+
+const drafted = sectionSchema(SOURCE_FIELDS);
 
 export const draftSchema = z.object({
+  supporting_material: supportingMaterialSchema,
   sections: z.object({
-    introduction: draftedSectionSchema,
-    proposed_solution: draftedSectionSchema,
-    deliverables: draftedSectionSchema,
-    timeline: draftedSectionSchema,
-    pricing: draftedSectionSchema,
-    next_steps: draftedSectionSchema,
+    introduction: drafted,
+    proposed_solution: drafted,
+    deliverables: drafted,
+    timeline: drafted,
+    pricing: drafted,
+    next_steps: drafted,
   }),
+  notes_for_salesperson: z.array(z.string()),
+});
+
+/** One rewritten section, which may also draw on the instruction and on its own current text. */
+export const rewriteSchema = z.object({
+  supporting_material: supportingMaterialSchema,
+  section: sectionSchema([...SOURCE_FIELDS, "instruction", "current_text"]),
   notes_for_salesperson: z.array(z.string()),
 });
