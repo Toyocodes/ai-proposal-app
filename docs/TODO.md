@@ -14,22 +14,26 @@
 - [x] Shared components: button, fields, card, status pill, alert, page header, logo, icons
 - [x] API helper, error format and TanStack Query
 - [x] Temporary setup check page: settings, test email, test PDF
-- [ ] You: fill in `.env.local`
-- [ ] You: test email and PDF on your computer
-- [ ] You: commit, push, and deploy to Vercel with the same variables
-- [ ] Test email and PDF work from the Vercel link
+- [x] You: fill in the environment variables
+- [x] You: test email and PDF
+- [x] You: commit, push, and deploy to Vercel with the same variables
+- [x] Test email and PDF work from the Vercel link
 
 ## Phase 2: Database and login (Tuesday)
 
-- [ ] Tables, constraints and indexes
-- [ ] Row level security on every table, and database functions closed to the public
+- [x] Tables, constraints and indexes, ready for the Team page (admin role, active or not, proposal owner, invitations)
+- [x] Database refuses to remove the last active admin
+- [x] Row level security on every table, and database functions closed to the public
+- [ ] You: run the migration in Supabase
 - [ ] You: turn off public sign-up in Supabase
-- [ ] Seed script for the two demo accounts
-- [ ] Session refresh and page protection (`proxy.ts`)
-- [ ] `requireUser` and `requireRole`
-- [ ] Login page with "Log in as demo salesperson / manager"
-- [ ] Sidebar, current user and log out
-- [ ] Check: each demo user reaches their own home page and can't open the other's
+- [x] Seed script for the three demo accounts
+- [ ] You: run the seed script
+- [x] Session refresh and page protection (`proxy.ts`)
+- [x] `requireUser` and `requireRole`, which also refuse deactivated people
+- [x] Login page with "Log in as demo salesperson / manager / admin"
+- [x] Sidebar, current user and log out
+- [ ] You: add `DEMO_ADMIN_EMAIL` in Vercel and redeploy
+- [ ] You, on your computer and on Vercel: each demo user reaches their own home page and can't open another's
 
 ## Phase 3: Form and generation (Tuesday)
 
@@ -44,7 +48,7 @@
 
 ## Phase 4: Edit and regenerate (Tuesday)
 
-- [ ] Proposal screen with six sections
+- [ ] Proposal screen with six sections, showing "Date of call" and "Prepared: set when approved"
 - [ ] "Details to fill in" panel that updates the draft without calling Claude
 - [ ] Edit a section by hand
 - [ ] Regenerate one section with an instruction
@@ -64,6 +68,7 @@
 - [ ] Approve, and reject with a required comment
 - [ ] Nobody can approve their own proposal
 - [ ] Salesperson emailed either way
+- [ ] Only active people are emailed, and a clear message if there is no active manager
 - [ ] Editing after submitting or approving cancels it
 - [ ] Check: test scenario 5 passes
 
@@ -73,6 +78,7 @@
 - [ ] Letters with two marks, such as `ọ̀`, print correctly in the PDF (the accent is misplaced in the Phase 1 test)
 - [ ] Public client page with an unguessable link
 - [ ] Download PDF for staff and client
+- [ ] Both dates on the client page and PDF: "Date of call" and "Prepared" (the approval date, Lagos time)
 - [ ] Link stops working if the approval is cancelled
 - [ ] Check: page and PDF match the snapshot, and `₦`, `€` and `£` display
 
@@ -97,12 +103,35 @@
 
 ## Phase 9: Final checks (Wednesday)
 
-- [ ] Remove the setup check page, its routes and `SETUP_CHECK_KEY`
 - [ ] Daily job that keeps the Supabase project awake
 - [ ] All 7 scenarios on the public link
 - [ ] Light and dark on every screen, and phone width
 - [ ] No keys in the browser code or the repository
 - [ ] Claude spend checked
+
+## Phase 10: Team page (only after all 7 tests pass on the public link)
+
+- [ ] People list with role and status: active, invited, deactivated
+- [ ] Add a person: admins add any role, managers add salespeople only
+- [ ] Invitation email through our Gmail code, and Send a new link
+- [ ] Set-password page
+- [ ] Deactivate and reactivate, with all history kept
+- [ ] Change a person's role
+- [ ] Reassign open proposals, recorded in the activity log
+- [ ] Warning for admins when there is no active manager
+- [ ] Demo accounts protected, and a daily cap on invitations
+- [ ] Every Team action checked on the server and logged
+- [ ] Check: a new person can join from the emailed link and log in
+- [ ] Check: a deactivated person is stopped at once and gets no emails
+- [ ] Check: a manager can't add managers or admins, and an admin can't approve
+- [ ] Check: the last active admin can't be removed
+
+## Final task before submitting
+
+- [ ] Remove the `/setup-check` page, its routes, hooks and components, and the test PDF
+- [ ] Remove `SETUP_CHECK_KEY` from the code, `.env.example` and PLAN.md
+- [ ] You: delete `SETUP_CHECK_KEY` from Vercel and your own `.env` file, then redeploy
+- [ ] Check: `/setup-check` says "not found" on the public link
 
 ## Deliverables after the build (due Friday 1 January, 23:59)
 

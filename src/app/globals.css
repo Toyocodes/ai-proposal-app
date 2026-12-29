@@ -51,6 +51,13 @@
   --bright-muted: #2f4a1e;
   --bright-action: #10241b;
   --on-bright-action: #ffffff;
+
+  /* Drawing on the login page */
+  --art-circle: #b4e04f;
+  --art-notes: #8cc8ff;
+  --art-paper: #ffffff;
+  --art-text: #c5d3c4;
+  --art-scribble: #10241b;
 }
 
 [data-theme="dark"] {
@@ -98,6 +105,12 @@
   --bright-muted: #c3dbcb;
   --bright-action: #c9f26b;
   --on-bright-action: #10241b;
+
+  --art-circle: #1b5a41;
+  --art-notes: #2f6fa8;
+  --art-paper: #f2faef;
+  --art-text: #a9c0b0;
+  --art-scribble: #c9f26b;
 }
 
 @theme inline {

@@ -2,7 +2,7 @@
 
 Status: approved on 29 December 2026. Progress is tracked in [TODO.md](TODO.md).
 
-Sections 1 to 9 follow the order you asked for. Section 10 lists where I suggest departing from the mockup, and section 11 records what was decided.
+Sections 1 to 9 follow the order you asked for. Section 10 lists where I suggest departing from the mockup, section 11 records what was decided, and section 12 covers the Team page.
 
 ## The five ideas everything rests on
 
@@ -18,12 +18,14 @@ Sections 1 to 9 follow the order you asked for. Section 10 lists where I suggest
 
 | Route | Who | What it shows | Main action |
 | --- | --- | --- | --- |
-| `/login` | Everyone | Email and password, plus two demo login buttons | Sign in |
+| `/login` | Everyone | Email and password, plus three demo login buttons | Sign in |
 | `/proposals` | Salesperson | Greeting, four status cards, proposals table with filters (All, Needs you, With manager, Sent) | New proposal, or a card |
 | `/proposals/new` | Salesperson | Intake form in four groups, with a live draft checklist | Generate proposal |
 | `/proposals/[id]` | Owner | **Before approval:** the six sections, the "details to fill in" panel and activity. **After approval:** progress bar, exact email preview, send panel and activity | Submit for approval, or Send to client |
 | `/approvals` | Manager | Proposals waiting (a short list if there is more than one) and recent decisions | Open a proposal |
 | `/approvals/[id]` | Manager | Price, timeline and missing-details tiles, full proposal, decision panel, activity. The notification email links here | Approve, or Reject with comment |
+| `/team` | Admin, manager | People, their role and status. Phase 10, see section 12 | Add a person |
+| `/set-password` | Anyone with an invitation link | A new password form. Phase 10 | Save password |
 | `/p/[token]` | Anyone with the link | Approved proposal only, view-only | Download PDF |
 
 `/` redirects to the right home page for the person's role. If a manager opens the email link while logged out, they log in and land on that proposal.
@@ -47,10 +49,10 @@ Each card names the exact problem, e.g. "Oakline Realty: manager wasn't notified
 
 ### Tables
 
-**profiles**: `id` (same as the login id), `full_name`, `email`, `role` (`salesperson` or `manager`), `is_demo`, `created_at`
+**profiles**: `id` (same as the login id), `full_name`, `email`, `role` (`salesperson`, `manager` or `admin`), `is_active`, `deactivated_at`, `is_demo`, `added_by`, `password_set_at` (empty means invited but not yet joined), `created_at`, `updated_at`
 
 **proposals**
-- `id`, `created_by`, `salesperson_name`, `status`
+- `id`, `created_by` (never changes), `owner_id` (who is responsible now), `salesperson_name`, `status`
 - Intake: `client_name`, `client_email`, `company_name`, `date_of_call`, `client_needs_summary`, `project_scope`, `goals_and_objectives`, `recommended_services`, `proposed_timeline`, `estimated_pricing`, `supporting_material`
 - `content_version`: goes up by one on every change, so two open tabs can't overwrite each other
 - `busy_action`, `busy_since`: a short lock while Claude is working. It expires, so a crash can't freeze a proposal
@@ -59,11 +61,11 @@ Each card names the exact problem, e.g. "Oakline Realty: manager wasn't notified
 
 **proposal_sections**: `proposal_id`, `key`, `body`, `written_by` (`claude` or `person`), `checks` (facts to check, see section 4), `updated_at`. One row per section, so replacing one can't touch the others.
 
-**proposal_reviews**: one row per submission. `id`, `proposal_id`, `content_version`, `snapshot` (frozen copy), `submitted_at`, `decision`, `decided_by`, `comment`, `decided_at`, `share_token` (created on approval), `voided_at` (set if the proposal is edited afterwards)
+**proposal_reviews**: one row per submission. `id`, `proposal_id`, `content_version`, `snapshot` (frozen copy), `submitted_by`, `submitted_at`, `decision`, `decided_by`, `comment`, `decided_at`, `share_token` (created on approval), `voided_at` (set if the proposal is edited afterwards)
 
-**email_sends**: `id`, `proposal_id`, `review_id`, `kind` (`manager_notice`, `decision_notice`, `client`), `to_email`, `state` (`sending`, `sent`, `failed`, `unknown`), `message_id`, `error_detail`, `created_by`, `created_at`, `updated_at`
+**email_sends**: `id`, `proposal_id`, `review_id`, `kind` (`manager_notice`, `decision_notice`, `client`, `invite`), `recipient_id` (the staff member, if any), `to_email`, `state` (`sending`, `sent`, `failed`, `unknown`), `message_id`, `error_detail`, `created_by`, `created_at`, `updated_at`
 
-**activity_log**: `id`, `proposal_id`, `actor_id`, `actor_name`, `event`, `message` (plain language), `level` (`info`, `warning`, `error`), `error_detail` (exact technical error), `created_at`. Rows are only ever added.
+**activity_log**: `id`, `proposal_id` (empty for Team actions), `subject_id` (the person a Team action was about), `actor_id`, `actor_name`, `event`, `message` (plain language), `level` (`info`, `warning`, `error`), `error_detail` (exact technical error), `created_at`. Rows are only ever added.
 
 **ai_usage**: `user_id`, `proposal_id`, `kind`, `input_tokens`, `output_tokens`, `outcome`, `created_at`. Used for the daily cap and to see spend.
 
@@ -84,14 +86,16 @@ Each card names the exact problem, e.g. "Oakline Realty: manager wasn't notified
 ### How roles are enforced (three layers)
 
 1. **Pages:** the session check redirects logged-out users.
-2. **API routes:** every route calls `requireUser()` or `requireRole()`, which reads the role from `profiles`. A role sent by the browser is ignored.
+2. **API routes:** every route calls `requireUser()` or `requireRole()`, which reads the role and `is_active` from `profiles` on every request. A role sent by the browser is ignored.
 3. **Database (row level security, on for every table):**
    - Salespeople can read only their own proposals and related rows.
    - Managers can read proposals that have been submitted.
+   - Admins can read people and Team activity, but not proposals.
+   - A deactivated person can read nothing except their own profile, so the app can tell them why.
    - Logged-in users have no direct write access, so nobody can change their own role.
    - Status changes run as database functions that only our server may call. Postgres lets everyone call new functions by default, so we explicitly remove that.
 
-Public sign-up is turned off in Supabase. Accounts come from a seed script.
+Public sign-up is turned off in Supabase. Demo accounts come from a seed script, and later accounts from the Team page.
 
 ---
 
@@ -102,8 +106,7 @@ Every failure returns the same shape, `{ error: { code, message, canRetry } }`, 
 | Route | Who | Server checks | Specific failures |
 | --- | --- | --- | --- |
 | `POST /api/auth/login`, `/logout` | Anyone | Credentials | "Email or password is incorrect." |
-| `POST /api/auth/demo-login` | Anyone | Role is one of two allowed values; password stays on the server | "Demo login isn't available right now." |
-| `GET /api/me` | Logged in | Session | - |
+| `POST /api/auth/demo-login` | Anyone | Role is one of three allowed values; password stays on the server | "Demo login isn't available right now." |
 | `GET /api/proposals` | Salesperson | Own rows only | - |
 | `POST /api/proposals` | Salesperson | Required fields, valid email, length limits | Form stays filled in |
 | `GET /api/proposals/[id]` | Owner, or manager if submitted | Ownership or role | - |
@@ -136,6 +139,19 @@ Every failure returns the same shape, `{ error: { code, message, canRetry } }`, 
 
 ---
 
+**Phase 10, Team page** (details in section 12)
+
+| Route | Who | Server checks |
+| --- | --- | --- |
+| `GET /api/team` | Admin, manager | Role |
+| `POST /api/team` (add a person) | Admin, manager | Role they may add, email not used, daily cap |
+| `PATCH /api/team/[id]` (role, active or not) | Admin | Not themselves, not the last admin, not a protected demo account |
+| `POST /api/team/[id]/invite` | Whoever may add that role | Password not set yet, daily cap |
+| `POST /api/team/[id]/reassign` | Admin | New owner is an active salesperson |
+| `POST /api/set-password` | Link holder | Link valid and unused, person active, password strength |
+
+---
+
 ## 4. The Claude prompts
 
 **Settings:** `claude-sonnet-5-5`, structured JSON output (the API enforces the shape), low effort (suits writing tasks and keeps cost down), one automatic retry at most (the Anthropic library defaults to two, so we lower it). Output limits: 8,000 tokens for a full draft and 3,000 for one section, which includes Claude's thinking.
@@ -157,7 +173,12 @@ Every failure returns the same shape, `{ error: { code, message, canRetry } }`, 
 }
 ```
 
-The app adds the title, date and sign-off, because Claude doesn't need to write facts we already have.
+The app adds the title, dates and sign-off, because Claude doesn't need to write facts we already have.
+
+**Two dates, always labelled.** The proposal, the client page and the PDF show:
+
+- **Date of call:** exactly the date from the form, as in the template.
+- **Prepared:** the date the manager approved it, in Lagos time. Before approval there is no such date, so the salesperson and manager see "Prepared: set when approved". Clients only ever see approved proposals, so they always see a real date. Approving again after an edit sets a new date.
 
 ### How gaps are marked
 
@@ -211,6 +232,7 @@ Client name, client email, company, date of call and needs summary are required 
 | Daily Claude cap reached | "You've reached today's limit for Claude drafts. You can still edit by hand." | Log | Salesperson, on screen |
 | Manager email | "Submitted, but the manager wasn't notified." + Email again | Stays `pending_approval`, `failed` send, log | Salesperson: screen and card. It still appears in the manager's list |
 | Some managers emailed, others not | "Ada was emailed. Ben wasn't." | One row per person, log | Salesperson: screen and card |
+| No active manager to email | "Submitted, but there's no manager to approve it yet. Ask an admin to add one." | Stays `pending_approval`, log | Salesperson: screen and card. Admins: warning on Team (Phase 10) |
 | Saving the decision | "Your decision wasn't saved. Nothing has changed." | Stays `pending_approval`, log | Manager, on screen |
 | Decision email | Manager: "Approved, but Tolu wasn't emailed." + Email again | Decision stands, `failed` send, log | Manager on screen; salesperson by card |
 | PDF while sending | "We couldn't create the PDF, so nothing was sent." | Stays `approved`, `last_problem`, log | Salesperson: screen and card |
@@ -235,7 +257,7 @@ The **alert email** goes to `GMAIL_USER`. It is for cases where the database its
 | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | Login and reads that follow the security rules |
 | `SUPABASE_SECRET_KEY` | Server writes. Bypasses the security rules, so it is used in one file only |
 | `GMAIL_USER`, `GMAIL_APP_PASSWORD` | Email |
-| `DEMO_SALESPERSON_EMAIL`, `DEMO_MANAGER_EMAIL`, `DEMO_PASSWORD` | Demo buttons |
+| `DEMO_ADMIN_EMAIL`, `DEMO_SALESPERSON_EMAIL`, `DEMO_MANAGER_EMAIL`, `DEMO_PASSWORD` | Demo buttons |
 | `APP_URL` | Links in emails |
 | `SETUP_CHECK_KEY` | Temporary: unlocks the Phase 1 test page |
 
@@ -257,6 +279,7 @@ src/
   app/
     login/  proposals/  proposals/new/  proposals/[id]/
     approvals/  approvals/[id]/  p/[token]/
+    team/  set-password/     Phase 10
     api/                     one folder per route in section 3
   components/
     ui/                      Button, Input, Card, StatusPill, Alert, ThemeToggle...
@@ -268,10 +291,11 @@ src/
     proposals/send/          ProgressBar, EmailPreview, SendPanel, DeliveryProblem
     proposals/shared/        ProposalBody, ActivityList
     approvals/               ApprovalList, SummaryTiles, DecisionPanel
+    team/                    PeopleTable, AddPersonForm, ReassignPanel (Phase 10)
     client-view/             ClientHeader, ClientSections
   hooks/
     login/useLogin.ts                         demo-login/useDemoLogin.ts
-    logout/useLogout.ts                       current-user/useCurrentUser.ts
+    logout/useLogout.ts
     proposals/useProposals.ts                 proposal/useProposal.ts
     create-proposal/useCreateProposal.ts      update-details/useUpdateDetails.ts
     generate-proposal/useGenerateProposal.ts  edit-section/useEditSection.ts
@@ -281,6 +305,10 @@ src/
     resend-notice/useResendNotice.ts          email-preview/useEmailPreview.ts
     send-proposal/useSendProposal.ts          resolve-send/useResolveSend.ts
     download-pdf/useDownloadPdf.ts            theme/useTheme.ts
+    team/useTeam.ts                           add-person/useAddPerson.ts
+    update-person/useUpdatePerson.ts          resend-invite/useResendInvite.ts
+    reassign-proposals/useReassignProposals.ts
+    set-password/useSetPassword.ts
   lib/
     api/        fetch helper, query keys, error type
     auth/       requireUser, requireRole
@@ -310,7 +338,7 @@ I suggest one change to your order: **put an almost empty app on Vercel on Tuesd
 | Phase | Build | Done when |
 | --- | --- | --- |
 | 1. Setup | Project, theme colours, fonts, shared components, `.gitignore`. First deploy with a temporary test of one email and one PDF | The public link opens, the email arrives and the PDF opens, all from Vercel |
-| 2. Database and login | Tables, security rules, seed script, login, demo buttons, sidebar | Both demo users reach their own home page, and neither can open the other's |
+| 2. Database and login | Tables, security rules, seed script, login, demo buttons, sidebar | Each demo user reaches their own home page, and none can open another's |
 | 3. Form and generation | Intake form, Claude draft, placeholders, fact checks, usage log | Test scenarios 1, 2 and 3 pass |
 | 4. Edit and regenerate | Gap panel, hand editing, one-section regeneration, activity list | Scenario 4 passes |
 | 5. Approval | Submit, snapshot, manager screens, decision, both notification emails | Scenario 5 passes, and both emails arrive |
@@ -324,7 +352,14 @@ I suggest one change to your order: **put an almost empty app on Vercel on Tuesd
 | 8. My proposals and failures | Status cards, table, every row of section 5 | Scenario 7 passes |
 | 9. Final checks | All 7 scenarios on the public link, both themes, phone width, secrets check | Evidence is ready |
 
-**If time runs short,** I'd cut in this order: "recent decisions" for managers, table filters, `notes_for_salesperson`. I would not cut gap checks, duplicate protection or failure messages.
+### After all 7 tests pass on the public link
+
+| Phase | Build | Done when |
+| --- | --- | --- |
+| 10. Team page | Section 12: people list, add, set password, deactivate, reassign | The checks in TODO.md pass on the public link |
+| Final task | Remove the setup check page and `SETUP_CHECK_KEY` | The page returns "not found" on the public link |
+
+**If time runs short,** Phase 10 goes first. After that I'd cut in this order: "recent decisions" for managers, table filters, `notes_for_salesperson`. I would not cut gap checks, duplicate protection or failure messages.
 
 **After the build (Thursday and Friday):** sample proposal, testing evidence table, Loom video, reflection sheet and one-page documentation.
 
@@ -366,7 +401,7 @@ For test 7 we break things on a local copy using a `SIMULATE_FAILURE` setting th
 | "Example: if the email fails" always visible | It is an illustration | Show only after a real failure |
 | Email leaves out "Looking forward to hearing your thoughts" | Differs from the template file | Follow the template file |
 | Demo buttons say "Salesperson" and "Manager" | You asked for clear demo wording | "Log in as demo salesperson" and "Log in as demo manager" |
-| Date beside "Prepared by" is not the call date | The proposal template uses the date of the call | Use the approval date, as in the mockup, because "prepared" on the call date would be wrong |
+| One date, beside "Prepared by" | The proposal template uses the date of the call, which is a different date | Show both, labelled: "Date of call" and "Prepared" (the approval date) |
 
 ---
 
@@ -378,6 +413,80 @@ For test 7 we break things on a local copy using a `SIMULATE_FAILURE` setting th
 4. **Demo users can email any address**, up to 15 client emails a day.
 5. **Flagged facts block submission** until confirmed or removed.
 6. **The fact check covers** numbers, amounts, dates, percentages and links, but not names.
-7. **Demo accounts:** Tolu Bakare (salesperson) and Ada Nwosu (manager), using variations of the project Gmail address. The addresses are set in the environment variables, not in the code.
+7. **Demo accounts:** Tolu Bakare (salesperson) and Ada Nwosu (manager), plus Femi Adeyinka (admin, added with the Team page), using variations of the project Gmail address. The addresses are set in the environment variables, not in the code.
 8. **All mockup changes in section 10** are approved.
-9. **Dates in emails and PDFs** use Lagos time.
+9. **Dates in emails and PDFs** use Lagos time. Proposals and PDFs show both "Date of call" and "Prepared" (the approval date).
+10. **Three roles, and a Team page** for managing staff, built after the core features (section 12).
+
+---
+
+## 12. Team page (added 29 December 2026)
+
+Lets the business manage its own staff without a developer. **The database for it is built in Phase 2. The screens are Phase 10, after all 7 PRD tests pass on the public link.**
+
+### Who can do what
+
+| | Admin (HR or operations) | Manager | Salesperson |
+| --- | --- | --- | --- |
+| Write and send proposals | No | No | Yes, their own |
+| Approve or reject | **No** | Yes, except ones they created | No |
+| Open the Team page | Yes | Yes | No |
+| Add a person | Any role | Salespeople only | No |
+| Deactivate, reactivate, change a role | Yes | No | No |
+| Reassign proposals | Yes | No | No |
+
+An admin sees a proposal's client, status and owner, which is enough to reassign it, but not its content.
+
+### Adding a person
+
+1. Enter a name, email and role. The server checks the role is one this person may add.
+2. The server creates the account with a random password nobody sees, then asks Supabase for a one-time link.
+3. **Our Gmail code sends the link**, not Supabase's emails.
+4. The link opens `/set-password`. Opening it does nothing until the person presses Save, because some email scanners open links and would use it up.
+5. Until then the Team page shows "Invited". If the link expires (after about an hour by default) or is lost, "Send a new link" makes another.
+
+If the email fails, the account stays and the page says "Added, but the email wasn't sent", with Send a new link. The exact error is logged.
+
+### Deactivating a person
+
+- They are blocked at login, and the server also checks `is_active` on **every** request, so someone already logged in is stopped straight away.
+- Nothing is deleted. The database refuses to delete a person who has any history.
+- They get no notification emails. If a decision is made on their proposal, the manager is told it needs a new owner.
+- If they still have open proposals, the Team page keeps showing "3 open proposals need a new owner" until they are moved.
+
+### Reassigning proposals
+
+"Open" means everything except `sent`. The database keeps two people for each proposal: `created_by`, which never changes, and `owner_id`, which does. **Neither of them can approve it**, so reassigning can't get around that rule.
+
+| Proposal is | What happens when it moves |
+| --- | --- |
+| Draft, needs input or rejected | New owner takes over, and their name replaces the old one |
+| With the manager, approved, or email failed | The same, and it returns to draft. The manager approved a copy signed by someone who has left, so the new owner checks it and submits again |
+| Client email unconfirmed | Moves without other changes, because the client may already have it |
+
+### Rules the server and database both hold
+
+- **There is always at least one active admin.** The database itself refuses to remove the last one, even if two people try at the same moment.
+- Nobody can deactivate themselves or change their own role.
+- If there is no active manager, admins see "Proposals can't be approved until you add a manager". Salespeople are told the same when they submit, and the proposal waits.
+- Every action, including a refused one, goes in the activity log with who did it and to whom.
+
+### Protecting the demo
+
+Anyone with the public link can press "Log in as demo admin", so without limits one visitor could lock your tutor out.
+
+- The three demo accounts can't be deactivated, re-invited or given another role in the app.
+- Demo accounts can only manage other demo accounts. Anyone they add is marked as demo too.
+- Each account can send at most 10 invitations a day.
+
+### If something fails
+
+| What fails | What the user sees | What is saved |
+| --- | --- | --- |
+| Creating the account | "We couldn't add this person. Nothing was saved." A half-made account is removed | Log |
+| Email already used | "Someone with this email is already on the team." | - |
+| Invitation email | "Added, but the email wasn't sent." + Send a new link | `failed` send, log |
+| Expired or used link | "This link has expired. Ask an admin for a new one." | Log |
+| Deactivating or reassigning | "Nothing was changed. Try again." Each happens completely or not at all | Log |
+
+**Environment variables:** only `DEMO_ADMIN_EMAIL` is new. Password links use the existing `APP_URL`.
