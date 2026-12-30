@@ -4,7 +4,7 @@ import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { TechnicalDetails } from "@/components/ui/TechnicalDetails";
-import { useGenerateProposal } from "@/hooks/generate-proposal/useGenerateProposal";
+import { useGenerateProposal } from "@/hooks/proposals/useGenerateProposal";
 import type { Proposal } from "@/types/proposal";
 
 /** Shown until there is a draft: while Claude writes, after a failure, or if writing never started. */

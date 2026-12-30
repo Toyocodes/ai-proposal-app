@@ -1,3 +1,7 @@
+import type { Tone } from "@/components/ui/tones";
+import type { EmailContent } from "@/lib/email/content";
+import type { EmailState, ReviewStatus } from "./review";
+
 export const SECTION_KEYS = [
   "introduction",
   "proposed_solution",
@@ -50,6 +54,16 @@ export type ActivityEntry = {
   at: string;
 };
 
+/** The latest email to the client. */
+export type ClientEmail = {
+  id: string;
+  state: EmailState;
+  to: string;
+  at: string;
+  /** The exact technical error, if there was one. */
+  detail: string | null;
+};
+
 export type Proposal = {
   id: string;
   /** Goes up with every change, so an old tab can't overwrite newer text. */
@@ -64,15 +78,31 @@ export type Proposal = {
   activity: ActivityEntry[];
   isWriting: boolean;
   problem: ProposalProblem | null;
+  /** The latest submission, unless it was taken back to edit. */
+  review: ReviewStatus | null;
+  clientEmail: ClientEmail | null;
+  /** Only until it is first submitted. After that it is kept for the record. */
+  canDelete: boolean;
+  /** When Claude finished the first draft. */
+  draftedAt: string | null;
   updatedAt: string;
 };
 
+/** The four status cards on My proposals. */
+export type CardKey = "input" | "email" | "ready" | "waiting";
+export type FilterKey = "needs_you" | "with_manager" | "sent";
+
+/** One row of My proposals, already worded by the server. */
 export type ProposalSummary = {
   id: string;
-  status: ProposalStatus;
   companyName: string;
   clientName: string;
-  isWriting: boolean;
-  hasProblem: boolean;
+  status: { tone: Tone; label: string };
+  nextStep: string;
+  filters: FilterKey[];
+  card: { key: CardKey; text: string } | null;
   updatedAt: string;
 };
+
+/** Exactly what the client will receive. */
+export type EmailPreview = EmailContent & { to: string; attachment: string };

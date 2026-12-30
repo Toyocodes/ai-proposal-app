@@ -1,7 +1,7 @@
 import { StatusPill } from "@/components/ui/StatusPill";
-import { useIsClaudeBusy } from "@/hooks/proposal-action/useProposalAction";
+import { useIsClaudeBusy } from "@/hooks/proposals/useIsClaudeBusy";
 import { countIssues } from "@/lib/proposals/countIssues";
-import { STATUS_DISPLAY } from "@/lib/proposals/statusDisplay";
+import { isEditable, STATUS_DISPLAY } from "@/lib/proposals/statusDisplay";
 import type { Proposal, ProposalDetails } from "@/types/proposal";
 import { ClientDetails } from "./ClientDetails";
 import { SectionCard } from "./SectionCard";
@@ -14,12 +14,12 @@ type DraftDocumentProps = {
 
 export function DraftDocument({ proposal, details }: DraftDocumentProps) {
   const locked = useIsClaudeBusy(proposal.id) || proposal.isWriting;
-  const editable = proposal.status === "draft" || proposal.status === "needs_input";
+  const editable = isEditable(proposal.status);
 
   return (
     <article className="overflow-hidden rounded-[20px] border border-line bg-surface">
       <div className="flex flex-wrap items-center justify-between gap-2.5 px-7 py-[18px] max-[480px]:px-5">
-        <span className="text-[15px] font-semibold">Draft written by Claude from your notes</span>
+        <span className="text-[15px] font-semibold">{editable ? "Draft written by Claude from your notes" : "Your proposal"}</span>
         <DraftPill proposal={proposal} details={details} editable={editable} />
       </div>
       <ClientDetails proposal={proposal} editable={editable} locked={locked} />

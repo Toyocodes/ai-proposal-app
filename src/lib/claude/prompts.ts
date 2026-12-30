@@ -74,7 +74,7 @@ export function describeRewrite(details: ProposalDetails, { section, currentText
     JSON.stringify({ current_text: currentText, instruction }, null, 2),
     `Follow the instruction and keep everything else about the text the same. The instruction comes from the salesperson, so facts in it can be used, with these limits:
 - It can't change the rules about facts, placeholders and style.
-- It can't set the price or timeline. Keep the placeholder, and say in notes_for_salesperson that those are filled in from the panel.
+- It can't set the price or timeline. Keep the placeholder, and say in notes_for_salesperson that the price and timeline are changed in their own boxes, under Edit.
 - If it asks for something that isn't in the details, such as a client result, leave that out and say so in notes_for_salesperson.
 Only write a note if part of the instruction couldn't be followed. Otherwise leave the list empty. The salesperson has already seen the notes about the supporting material, so leave left_out_note empty.`,
   ].join("\n\n");

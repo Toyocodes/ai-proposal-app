@@ -5,9 +5,9 @@ import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { TextField } from "@/components/ui/Field";
-import { useDownloadTestPdf } from "@/hooks/setup-check/useDownloadTestPdf";
-import { useSendTestEmail } from "@/hooks/setup-check/useSendTestEmail";
-import { useSetupStatus } from "@/hooks/setup-check/useSetupStatus";
+import { useDownloadTestPdf } from "@/hooks/shared/useDownloadTestPdf";
+import { useSendTestEmail } from "@/hooks/shared/useSendTestEmail";
+import { useSetupStatus } from "@/hooks/shared/useSetupStatus";
 import { SettingsList } from "./SettingsList";
 
 /** Temporary (Phase 1): checks settings, Gmail and PDF creation wherever the app is running. */

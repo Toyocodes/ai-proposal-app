@@ -1,6 +1,6 @@
 import { Card } from "@/components/ui/Card";
 import { TextAreaField } from "@/components/ui/Field";
-import type { IntakeForm } from "@/hooks/intake-form/useIntakeForm";
+import type { IntakeForm } from "@/hooks/proposals/useIntakeForm";
 import { FieldGrid } from "./FieldGrid";
 
 export function NeedsFields({ field }: { field: IntakeForm["field"] }) {

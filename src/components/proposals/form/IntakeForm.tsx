@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { TwoColumns } from "@/components/ui/TwoColumns";
-import { useIntakeForm } from "@/hooks/intake-form/useIntakeForm";
+import { useIntakeForm } from "@/hooks/proposals/useIntakeForm";
 import { ClientFields } from "./ClientFields";
 import { DraftChecklist } from "./DraftChecklist";
 import { MissingDetails } from "./MissingDetails";

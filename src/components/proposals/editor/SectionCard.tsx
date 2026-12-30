@@ -45,7 +45,7 @@ export function SectionCard({ proposalId, section, details, editable, locked }: 
         <RegenerateBox proposalId={proposalId} sectionKey={section.key} locked={locked} onClose={close} />
       )}
       {mode === "edit" ? (
-        <SectionEditor proposalId={proposalId} section={section} locked={locked} onClose={close} />
+        <SectionEditor proposalId={proposalId} section={section} details={details} locked={locked} onClose={close} />
       ) : (
         <ProposalBody body={section.body} details={details} />
       )}

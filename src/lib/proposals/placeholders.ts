@@ -64,3 +64,7 @@ export function findUnfinishedBlanks(text: string): FactCheck[] {
     .filter((blank) => !PLACEHOLDERS.some(({ token }) => token === blank))
     .map((blank) => ({ text: blank, reason: "This is an unfinished blank in the text." }));
 }
+
+/** The same text as one string, for the PDF. */
+export const fillText = (text: string, details: ProposalDetails) =>
+  fillPlaceholders(text, details).map((part) => part.text).join("");

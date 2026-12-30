@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/Button";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
-import { useConfirmCheck } from "@/hooks/confirm-check/useConfirmCheck";
+import { useConfirmCheck } from "@/hooks/sections/useConfirmCheck";
 import type { ProposalSection } from "@/types/proposal";
 
 type FactChecksProps = { proposalId: string; section: ProposalSection; locked: boolean };

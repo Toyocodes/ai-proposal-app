@@ -197,7 +197,7 @@ Placeholders look like `[price]`, `[timeline]`, `[project scope]`, `[goals]` and
 - **Scope, goals, deliverables:** Claude writes normal text if they were given, or the placeholder if blank.
 - **On screen:** a filled placeholder shows the salesperson's exact words. A blank one shows the amber "price missing" marker.
 - **In the panel:** every gap is listed with an input box. Typing fills the draft instantly, with no Claude call and no cost.
-- **When editing by hand:** the text box shows `[price]` with the hint "This shows the price from the panel." The Pricing and Timeline sections must keep their placeholder, so the manager's price tile and the text can't disagree.
+- **When editing by hand:** Pricing has a Price box and Timeline has a Timeline box. In the sentence the value is a locked chip that can't be deleted, so the manager's price tile and the text can't disagree. If someone types an amount into the sentence, the app offers to move it into the box.
 
 Client name, client email, company, date of call and needs summary are required on the form, so they can't be gaps.
 
@@ -305,22 +305,19 @@ src/
     approvals/               ApprovalList, SummaryTiles, DecisionPanel
     team/                    PeopleTable, AddPersonForm, ReassignPanel (Phase 10)
     client-view/             ClientHeader, ClientSections
-  hooks/
-    login/useLogin.ts                         demo-login/useDemoLogin.ts
-    logout/useLogout.ts
-    proposals/useProposals.ts                 proposal/useProposal.ts
-    create-proposal/useCreateProposal.ts      update-details/useUpdateDetails.ts
-    generate-proposal/useGenerateProposal.ts  edit-section/useEditSection.ts
-    regenerate-section/useRegenerateSection.ts
-    confirm-check/useConfirmCheck.ts          submit-proposal/useSubmitProposal.ts
-    approvals/useApprovals.ts                 decide-approval/useDecideApproval.ts
-    resend-notice/useResendNotice.ts          email-preview/useEmailPreview.ts
-    send-proposal/useSendProposal.ts          resolve-send/useResolveSend.ts
-    download-pdf/useDownloadPdf.ts            theme/useTheme.ts
-    team/useTeam.ts                           add-person/useAddPerson.ts
-    update-person/useUpdatePerson.ts          resend-invite/useResendInvite.ts
-    reassign-proposals/useReassignProposals.ts
-    set-password/useSetPassword.ts
+  hooks/                     one file per hook, grouped by feature
+    auth/       useLogin, useLogout, useDemoLogin
+                Phase 10: useSetPassword
+    proposals/  useProposals, useProposal, useStoreProposal, useCreateProposal, useIntakeForm,
+                useGenerateProposal, useGapFields, useUpdateDetails, useDeleteDraft,
+                useReopenProposal, useProposalFilter, useProposalAction, useIsClaudeBusy
+    sections/   useEditSection, useRegenerateSection, useSectionDraft, useSentenceEditor, useConfirmCheck
+    approvals/  useApprovals, useReview, useSubmitProposal, useDecideReview, useReviewAction,
+                useResendNotice (to managers), useResendDecision (to the salesperson)
+    delivery/   useEmailPreview, useSendProposal, useResolveSend, useDownloadPdf
+    team/       Phase 10: useTeam, useAddPerson, useUpdatePerson, useResendInvite, useReassignProposals
+    shared/     usePagination, useTheme, useFailureReason, useUnsavedWarning
+                Removed before submitting: useSetupStatus, useSendTestEmail, useDownloadTestPdf
   lib/
     api/        fetch helper, query keys, error type
     auth/       requireUser, requireRole
@@ -502,3 +499,15 @@ Anyone with the public link can press "Log in as demo admin", so without limits 
 | Deactivating or reassigning | "Nothing was changed. Try again." Each happens completely or not at all | Log |
 
 **Environment variables:** only `DEMO_ADMIN_EMAIL` is new. Password links use the existing `APP_URL`.
+
+---
+
+## 13. Details settled while building Phases 5 to 8
+
+- **Editing after submitting or approving** starts with **Edit proposal**, which asks for confirmation. It cancels the approval and stops the client's link. A rejected proposal can be edited straight away, but must be changed before it is submitted again.
+- **Sent proposals** are locked. "Sent" means Gmail accepted the email. A bounce for a wrong address arrives later in the sending Gmail inbox, and the app can't see it.
+- **An unconfirmed email** blocks sending until the salesperson checks the Sent folder and answers "It's there" or "It's not there". An email still marked "sending" after 3 minutes counts as unconfirmed.
+- **Delete draft** is only for proposals that were never submitted, not even once. The proposal is hidden rather than erased, so the activity log keeps who deleted it and when.
+- **Status cards:** one proposal opens it, several filter the table. A draft with nothing missing sits under "Needs your input", because the next step is still the salesperson's.
+- **Logging and saving happen together** in one database step for every status change, so one can't succeed without the other.
+- **Migrations:** `0004` covers approval and the client page, and `0005` covers sending, the list and deleting.

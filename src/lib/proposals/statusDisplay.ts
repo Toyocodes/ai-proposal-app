@@ -10,3 +10,6 @@ export const STATUS_DISPLAY: Record<ProposalStatus, { tone: Tone; label: string 
   sent: { tone: "neutral", label: "Sent" },
   delivery_failed: { tone: "bad", label: "Email failed" },
 };
+
+/** Anything later has to be taken back from the manager first. */
+export const isEditable = (status: ProposalStatus) => ["draft", "needs_input", "rejected"].includes(status);

@@ -1,6 +1,6 @@
 import { Card } from "@/components/ui/Card";
 import { TextField } from "@/components/ui/Field";
-import type { IntakeForm } from "@/hooks/intake-form/useIntakeForm";
+import type { IntakeForm } from "@/hooks/proposals/useIntakeForm";
 import { FieldGrid } from "./FieldGrid";
 
 type ClientFieldsProps = { field: IntakeForm["field"]; salespersonName: string };

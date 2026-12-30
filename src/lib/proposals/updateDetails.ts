@@ -25,7 +25,7 @@ export const detailsChangeSchema = z.object({
     .partial(),
 });
 
-type Changes = z.infer<typeof detailsChangeSchema>["changes"];
+export type Changes = z.infer<typeof detailsChangeSchema>["changes"];
 
 const CLIENT_LABELS = {
   client_name: "Client name",
@@ -38,7 +38,7 @@ type ClientField = keyof typeof CLIENT_LABELS;
 const show = (field: string, value: string) => (field === "date_of_call" ? formatDay(value) : value);
 
 /** e.g. "Price filled in: 5,000 USD" for the activity list. */
-function describe(changes: Changes, before: ProposalDetails): string {
+export function describeChanges(changes: Changes, before: ProposalDetails): string {
   return Object.entries(changes)
     .map(([field, value]) => {
       const label =
@@ -80,26 +80,30 @@ function flagOldDetails(proposal: Proposal, changes: Changes): ProposalSection[]
   });
 }
 
-/** Fills a gap or corrects the client's details. Claude isn't called, so it costs nothing. */
-export async function updateDetails(actorId: string, proposal: Proposal, version: number, given: Changes) {
+/** Only the answers that are different. Refuses one that Claude has already written into the text. */
+export function findChanges(proposal: Proposal, given: Changes): Changes {
   const changes = Object.fromEntries(
     Object.entries(given).filter(([field, value]) => value !== proposal.details[field as keyof ProposalDetails]),
   ) as Changes;
-  if (Object.keys(changes).length === 0) return;
-  if (proposal.sections.length === 0) {
-    throw new RouteError(409, "no_draft", "Nothing was changed, because this proposal has no draft yet. Generate it first.");
-  }
-
-  // Claude has already written these into the text, so changing the answer alone would make them disagree.
   const written = PLACEHOLDERS.find((placeholder) => placeholder.field in changes && !canFillInPanel(placeholder, proposal));
   if (written) {
     throw new RouteError(422, "in_text", `${written.label} is already written into the draft. Edit that section instead.`);
+  }
+  return changes;
+}
+
+/** Fills a gap or corrects the client's details. Claude isn't called, so it costs nothing. */
+export async function updateDetails(actorId: string, proposal: Proposal, version: number, given: Changes) {
+  const changes = findChanges(proposal, given);
+  if (Object.keys(changes).length === 0) return;
+  if (proposal.sections.length === 0) {
+    throw new RouteError(409, "no_draft", "Nothing was changed, because this proposal has no draft yet. Generate it first.");
   }
   await saveEdit(proposal, {
     actorId,
     version,
     event: "details_changed",
-    message: describe(changes, proposal.details),
+    message: describeChanges(changes, proposal.details),
     details: changes,
     sections: flagOldDetails(proposal, changes),
   });

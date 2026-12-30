@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { TextField } from "@/components/ui/Field";
-import { useRegenerateSection } from "@/hooks/regenerate-section/useRegenerateSection";
+import { useRegenerateSection } from "@/hooks/sections/useRegenerateSection";
 import type { SectionKey } from "@/types/proposal";
 
 type RegenerateBoxProps = { proposalId: string; sectionKey: SectionKey; locked: boolean; onClose: () => void };

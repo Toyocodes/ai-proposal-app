@@ -1,7 +1,7 @@
 "use client";
 
 import { Icon } from "@/components/ui/Icon";
-import { useLogout } from "@/hooks/logout/useLogout";
+import { useLogout } from "@/hooks/auth/useLogout";
 import { ROLE_LABEL } from "@/lib/auth/roles";
 import type { CurrentUser } from "@/types/user";
 

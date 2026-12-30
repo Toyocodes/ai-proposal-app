@@ -67,52 +67,61 @@
 - [x] Test scenario 4 passes on a test database (hand edit checked with a stand-in for Claude, regenerating also with real Claude)
 - [ ] You: run `0003_edit_and_regenerate.sql` in Supabase
 - [ ] You: test scenario 4 passes on your computer and on the public link
+- [x] Price and Timeline boxes when editing, with a locked chip in the sentence and an offer to move a typed amount
+- [ ] You: test the Price and Timeline boxes ([BATCH1.md](BATCH1.md), 1 to 5)
 
 ## Phase 5: Approval (Tuesday)
 
-- [ ] Submit, with the server refusing any gaps
-- [ ] Frozen snapshot for the manager
-- [ ] Manager email with a link to the approval page
-- [ ] "Manager wasn't notified" message and Email again
-- [ ] Approvals list: oldest first, with company, salesperson, price, how long it has waited, and a count like "3 waiting"
-- [ ] Approvals list: 10 rows per page
-- [ ] Approval page
-- [ ] Approve, and reject with a required comment
-- [ ] Nobody can approve their own proposal
-- [ ] Salesperson emailed either way
-- [ ] Only active people are emailed, and a clear message if there is no active manager
-- [ ] Editing after submitting or approving cancels it
-- [ ] Check: test scenario 5 passes
+- [x] Submit, with the server refusing any gaps
+- [x] Frozen snapshot for the manager
+- [x] Manager email with a link to the approval page
+- [x] "Manager wasn't notified" message and Email again
+- [x] Approvals list: oldest first, with company, salesperson, price, how long it has waited, and a count like "3 waiting"
+- [x] Approvals list: 10 rows per page
+- [x] Approval page
+- [x] Approve, and reject with a required comment
+- [x] Nobody can approve their own proposal
+- [x] Salesperson emailed either way
+- [x] Only active people are emailed, and a clear message if there is no active manager
+- [x] Editing after submitting or approving cancels it
+- [x] Check: test scenario 5 passes on a test database and mail server
+- [ ] You: run `0004_approval_and_client_page.sql` in Supabase
+- [ ] You: test it with real emails ([BATCH1.md](BATCH1.md), 6 to 16)
 
 ## Phase 6: PDF and client page (Wednesday)
 
-- [ ] Proposal PDF from the approved snapshot
-- [ ] Letters with two marks, such as `ọ̀`, print correctly in the PDF (the accent is misplaced in the Phase 1 test)
-- [ ] Public client page with an unguessable link
-- [ ] Download PDF for staff and client
-- [ ] Both dates on the client page and PDF: "Date of call" and "Prepared" (the approval date, Lagos time)
-- [ ] Link stops working if the approval is cancelled
-- [ ] Check: page and PDF match the snapshot, and `₦`, `€` and `£` display
+- [x] Proposal PDF from the approved snapshot
+- [x] Letters with two marks, such as `ọ̀`, print correctly in the PDF and in headings on screen
+- [x] Public client page with an unguessable link
+- [x] Download PDF for staff and client
+- [x] Both dates on the client page and PDF: "Date of call" and "Prepared" (the approval date, Lagos time)
+- [x] Link stops working if the approval is cancelled
+- [x] Check: page and PDF match the snapshot, and `₦`, `€` and `£` display
+- [ ] You: test it ([BATCH1.md](BATCH1.md), 17 to 20)
 
 ## Phase 7: Sending (Wednesday)
 
-- [ ] Exact email preview
-- [ ] Send with the PDF attached
-- [ ] Database rule that allows only one client email
-- [ ] Failed send: plain message, Try again, Download PDF
-- [ ] Unconfirmed send: "Check your Gmail Sent folder"
-- [ ] Daily cap on client emails
-- [ ] Check: test scenario 6 passes, and ten rapid sends produce one email
+- [x] Exact email preview
+- [x] Send with the PDF attached
+- [x] Database rule that allows only one client email
+- [x] Failed send: plain message, Try again, Download PDF
+- [x] Unconfirmed send: "Check your Gmail Sent folder"
+- [x] Daily cap on client emails
+- [x] Check: test scenario 6 passes on a test mail server, and ten rapid sends produce one email
+- [ ] You: run `0005_send_and_status_cards.sql` in Supabase
+- [ ] You: test it with real emails ([BATCH2.md](BATCH2.md), 1 to 8)
 
 ## Phase 8: My proposals and failures (Wednesday)
 
-- [ ] Four status cards, matching mockup 02
-- [ ] Proposals table matching mockup 02: avatars, "Next step" column and filters
-- [ ] Proposals table: 10 rows per page, with counts that cover every row
-- [ ] Every failure in PLAN.md section 5 shown with its reason, logged and on a card
-- [ ] Alert email when the database itself fails
-- [ ] `SIMULATE_FAILURE` for testing, ignored on the live site
-- [ ] Check: test scenario 7 passes
+- [x] Four status cards, matching mockup 02
+- [x] Proposals table matching mockup 02: avatars, "Next step" column and filters
+- [x] Proposals table: 10 rows per page, with counts that cover every row
+- [x] Every failure in PLAN.md section 5 shown with its reason, logged and on a card
+- [x] Alert email when the database itself fails
+- [x] `SIMULATE_FAILURE` for testing, ignored on the live site
+- [x] Delete draft, for proposals that were never submitted
+- [x] Check: test scenario 7 passes on a test database and mail server
+- [ ] You: test it ([BATCH2.md](BATCH2.md), 9 to 20)
 
 ## Phase 9: Final checks (Wednesday)
 
@@ -142,7 +151,7 @@
 
 ## Final task before submitting
 
-- [ ] Remove the `/setup-check` page, its routes, hooks and components, and the test PDF
+- [ ] Remove the `/setup-check` page, its routes and components, the test PDF, and its three hooks in `hooks/shared` (`useSetupStatus`, `useSendTestEmail`, `useDownloadTestPdf`)
 - [ ] Remove `SETUP_CHECK_KEY` from the code, `.env.example` and PLAN.md
 - [ ] You: delete `SETUP_CHECK_KEY` from Vercel and your own `.env` file, then redeploy
 - [ ] Check: `/setup-check` says "not found" on the public link

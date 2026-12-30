@@ -1,6 +1,6 @@
 "use client";
 
-import { useTheme } from "@/hooks/theme/useTheme";
+import { useTheme } from "@/hooks/shared/useTheme";
 import type { Theme } from "@/lib/theme";
 import { Icon } from "./Icon";
 

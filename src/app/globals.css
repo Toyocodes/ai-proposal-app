@@ -115,7 +115,7 @@
 
 @theme inline {
   --font-sans: var(--font-figtree), system-ui, sans-serif;
-  --font-heading: var(--font-bricolage), "Arial Narrow", system-ui, sans-serif;
+  --font-heading: var(--font-accents), var(--font-bricolage), "Arial Narrow", system-ui, sans-serif;
 
   --color-page: var(--page);
   --color-surface: var(--surface);
@@ -189,7 +189,7 @@
     opacity: 1;
   }
 
-  :is(a, button, input, textarea):focus-visible {
+  :is(a, button, input, textarea, [contenteditable]):focus-visible {
     outline: 3px solid var(--color-focus);
     outline-offset: 2px;
   }

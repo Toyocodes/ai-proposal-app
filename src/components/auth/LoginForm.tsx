@@ -5,8 +5,8 @@ import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/Field";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { useDemoLogin } from "@/hooks/demo-login/useDemoLogin";
-import { useLogin } from "@/hooks/login/useLogin";
+import { useDemoLogin } from "@/hooks/auth/useDemoLogin";
+import { useLogin } from "@/hooks/auth/useLogin";
 import { DemoLoginButtons } from "./DemoLoginButtons";
 import { PasswordField } from "./PasswordField";
 

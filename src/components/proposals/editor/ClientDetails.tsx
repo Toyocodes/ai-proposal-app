@@ -4,8 +4,8 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { TextField } from "@/components/ui/Field";
-import { useUpdateDetails } from "@/hooks/update-details/useUpdateDetails";
-import { formatDay } from "@/lib/format/dates";
+import { useUpdateDetails } from "@/hooks/proposals/useUpdateDetails";
+import { formatDay, formatLagosDay } from "@/lib/format/dates";
 import type { Proposal } from "@/types/proposal";
 import { FieldGrid } from "../form/FieldGrid";
 
@@ -20,7 +20,7 @@ const FIELDS = [
 export function ClientDetails({ proposal, editable, locked }: { proposal: Proposal; editable: boolean; locked: boolean }) {
   const [editing, setEditing] = useState(false);
   const update = useUpdateDetails(proposal.id);
-  const { details, salespersonName } = proposal;
+  const { details, salespersonName, review } = proposal;
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -59,7 +59,7 @@ export function ClientDetails({ proposal, editable, locked }: { proposal: Propos
         <Fact label="Client email">{details.client_email}</Fact>
         <Fact label="Prepared by">{salespersonName}</Fact>
         <Fact label="Date of call">{formatDay(details.date_of_call)}</Fact>
-        <Fact label="Prepared">Set when approved</Fact>
+        <Fact label="Prepared">{review?.decision === "approved" && review.decidedAt ? formatLagosDay(review.decidedAt) : "Set when approved"}</Fact>
       </dl>
       {editable && (
         <Button

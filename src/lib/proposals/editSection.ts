@@ -5,6 +5,8 @@ import type { FactCheck, Proposal, ProposalSection } from "@/types/proposal";
 import { findUnfinishedBlanks, missingTokens, tidyTokens } from "./placeholders";
 import { saveEdit } from "./saveEdit";
 import { SECTION_TITLES } from "./sectionTitles";
+import { livesInBox } from "./sentence";
+import { describeChanges, findChanges, type Changes } from "./updateDetails";
 
 /** A flag stays until its words are gone from the text, or someone confirms it. */
 function remainingChecks({ body, checks }: ProposalSection, newBody: string): FactCheck[] {
@@ -14,33 +16,31 @@ function remainingChecks({ body, checks }: ProposalSection, newBody: string): Fa
   return [...kept, ...blanks];
 }
 
-/** Saves text the salesperson typed. */
+/** Saves text the salesperson typed, and any detail they changed with it, such as the price. */
 export async function editSection(
   actorId: string,
   proposal: Proposal,
   version: number,
   section: ProposalSection,
-  text: string,
+  { text, details }: { text: string; details: Changes },
 ) {
   const body = tidyTokens(text.replace(/\r\n/g, "\n")).trim();
-  if (body === section.body) return;
+  const changes = findChanges(proposal, details);
+  const isNewText = body !== section.body;
+  if (!isNewText && Object.keys(changes).length === 0) return;
 
   const title = SECTION_TITLES[section.key];
-  const [missing] = missingTokens(section.key, body, proposal.details);
+  const [missing] = missingTokens(section.key, body, { ...proposal.details, ...changes });
   if (missing) {
-    const label = missing.label.toLowerCase();
-    throw new RouteError(
-      422,
-      "token_removed",
-      `This wasn't saved, because the ${title} section needs ${missing.token} in it. That's where the ${label} from the panel appears.`,
-    );
+    throw new RouteError(422, "token_removed", `This wasn't saved. ${livesInBox(missing)}`);
   }
   await saveEdit(proposal, {
     actorId,
     version,
     event: "section_edited",
-    message: `${title} edited`,
-    sections: [{ ...section, body, checks: remainingChecks(section, body) }],
+    message: [isNewText && `${title} edited`, describeChanges(changes, proposal.details)].filter(Boolean).join("; "),
+    details: changes,
+    sections: isNewText ? [{ ...section, body, checks: remainingChecks(section, body) }] : [],
   });
 }
 

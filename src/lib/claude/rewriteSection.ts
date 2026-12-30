@@ -38,7 +38,7 @@ export async function rewriteSection(
     {
       trusted: `${base.trusted}\n${accepted}`,
       background: [
-        { text: instruction, reason: "This comes from your instruction. Prices and timelines belong in the panel." },
+        { text: instruction, reason: "This comes from your instruction. Prices and timelines belong in their own boxes." },
         ...base.background,
       ],
       fields: { ...base.fields, instruction, current_text: accepted },

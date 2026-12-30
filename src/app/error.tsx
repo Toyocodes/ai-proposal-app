@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { TechnicalDetails } from "@/components/ui/TechnicalDetails";
-import { useFailureReason } from "@/hooks/failure-reason/useFailureReason";
+import { useFailureReason } from "@/hooks/shared/useFailureReason";
 
 /** Shown when a page can't load. The server has already logged the exact error. */
 export default function ErrorPage({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {

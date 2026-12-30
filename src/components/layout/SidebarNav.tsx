@@ -3,7 +3,20 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "@/components/ui/Icon";
+import { useApprovals } from "@/hooks/approvals/useApprovals";
 import type { Role } from "@/types/user";
+
+/** How many proposals are waiting, beside "Approvals". */
+function WaitingCount() {
+  const { data } = useApprovals();
+  if (!data?.waiting.length) return null;
+  return (
+    <span className="ml-auto min-w-[22px] rounded-full bg-lime px-[7px] py-0.5 text-center text-xs text-lime-ink">
+      {data.waiting.length}
+      <span className="sr-only"> waiting</span>
+    </span>
+  );
+}
 
 type NavItem = { href: string; label: string; icon: IconName };
 
@@ -30,6 +43,7 @@ export function SidebarNav({ role }: { role: Role }) {
           >
             <Icon name={icon} size={18} strokeWidth={1.5} />
             <span>{label}</span>
+            {href === "/approvals" && <WaitingCount />}
           </Link>
         );
       })}
