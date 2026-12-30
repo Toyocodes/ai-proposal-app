@@ -1,6 +1,6 @@
 import { NOT_RECORDED, readNotRecorded } from "@/lib/client-email/notRecorded";
 import { firstName } from "@/lib/format/names";
-import { describeNotices } from "@/lib/notices/describeNotices";
+import { describeWaiting } from "@/lib/notices/describeWaiting";
 import type { ProposalStatus, ProposalSummary } from "@/types/proposal";
 import type { EmailState, ReviewStatus } from "@/types/review";
 import { STATUS_DISPLAY } from "./statusDisplay";
@@ -64,9 +64,8 @@ function rejected({ company, review }: Facts): Summary {
 }
 
 function waiting({ company, review, problem }: Facts): Summary {
-  const notices = review?.managerNotices ?? [];
-  if (describeNotices(notices, "manager").allTold) {
-    const who = notices.length === 1 ? firstName(notices[0].name) : "a manager";
+  const { isTold, noManager, someTold, who } = describeWaiting(review?.managerNotices ?? [], problem);
+  if (isTold) {
     return {
       status: STATUS_DISPLAY.pending_approval,
       nextStep: `Wait for ${who} to decide`,
@@ -74,8 +73,6 @@ function waiting({ company, review, problem }: Facts): Summary {
       card: { key: "waiting", text: `${company}: with ${who}` },
     };
   }
-  const noManager = problem === "no_manager";
-  const someTold = notices.some(({ state }) => state === "sent");
   return {
     status: { tone: "bad", label: noManager ? "No manager" : "Manager not told" },
     nextStep: noManager ? "Ask an admin to add a manager" : "Email the manager again",

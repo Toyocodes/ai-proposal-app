@@ -52,6 +52,8 @@ export type ReviewSummary = {
   decision: "approved" | "rejected" | null;
   decidedAt: string | null;
   decidedByName: string | null;
+  /** The manager who decided last time and was emailed about this one. Others can still step in. */
+  reviewer: { name: string; isYou: boolean } | null;
   isCancelled: boolean;
   isOwn: boolean;
   notEmailed: boolean;

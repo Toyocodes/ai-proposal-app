@@ -25,3 +25,4 @@ Checked before release on a test database and mail server. Fill in the last thre
 | Moving proposals | Open proposals move to an active salesperson. Submitted or approved ones go back to draft, and the client's link stops working. The move is in both activity lists. | | | |
 | Always one admin | The database refuses to remove the last active admin, even if two people try at once. | | | |
 | Invitation email fails | "Added, but the email wasn't sent", with the reason and Send a new link. | | | First version: an invited manager who had never joined counted as "having a manager". Fixed: the warning stays until they set their password. |
+| Later submissions go to the same manager | The first submission emails every manager. After a decision, only the manager who decided last is emailed, and the salesperson sees their name. Every manager still sees it and can decide. If that manager is deactivated or changes role, every manager is emailed instead. | | | |

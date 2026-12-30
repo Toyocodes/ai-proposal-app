@@ -158,8 +158,17 @@
 - [x] Check: a deactivated person is stopped at once and gets no emails
 - [x] Check: a manager can't add managers or admins, and an admin can't approve
 - [x] Check: the last active admin can't be removed
-- [ ] You: run `0006_team.sql` in Supabase
-- [ ] You: test it with real emails ([BATCH3.md](BATCH3.md))
+- [x] You: run `0006_team.sql` in Supabase
+- [x] You: test it with real emails ([BATCH3.md](BATCH3.md))
+
+## After Phase 10: small improvements
+
+- [x] Approvals greets the manager, with how many proposals to review. Team greets the admin
+- [x] Later submissions email only the manager who decided last, or every manager if that person can't approve any more
+- [x] "Ada is reviewing" in every manager's list, and any manager can still decide
+- [x] The salesperson is told if the only manager emailed leaves while a proposal waits
+- [ ] You: run `0007_same_reviewer.sql` in Supabase
+- [ ] You: test it ([BATCH4.md](BATCH4.md))
 
 ## Final task before submitting
 

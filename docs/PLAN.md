@@ -22,9 +22,9 @@ Sections 1 to 9 follow the order you asked for. Section 10 lists where I suggest
 | `/proposals` | Salesperson | Greeting, four status cards, proposals table with filters (All, Needs you, With manager, Sent) | New proposal, or a card |
 | `/proposals/new` | Salesperson | Intake form in four groups, with a live draft checklist | Generate proposal |
 | `/proposals/[id]` | Owner | **Before approval:** the six sections, the "details to fill in" panel and activity. **After approval:** progress bar, exact email preview, send panel and activity | Submit for approval, or Send to client |
-| `/approvals` | Manager | Proposals waiting (a short list if there is more than one) and recent decisions | Open a proposal |
+| `/approvals` | Manager | Greeting, how many to review, proposals waiting (a short list if there is more than one) and recent decisions | Open a proposal |
 | `/approvals/[id]` | Manager | Price, timeline and missing-details tiles, full proposal, decision panel, activity. The notification email links here | Approve, or Reject with comment |
-| `/team` | Admin, manager | People, their role and status, and for admins the open proposals and activity. See section 12 | Add a person |
+| `/team` | Admin, manager | A greeting for admins, people, their role and status, and for admins the open proposals and activity. See section 12 | Add a person |
 | `/set-password` | Anyone with an invitation link | A new password form | Save and log in |
 | `/p/[token]` | Anyone with the link | Approved proposal only, view-only | Download PDF |
 
@@ -43,7 +43,7 @@ Each card names the exact problem, e.g. "Oakline Realty: manager wasn't notified
 
 **My proposals table** matches mockup `02-my-proposals`: the four status cards, an avatar for each client, the filters, and a "Next step" column that says what to do now, e.g. "Fill in the price".
 
-**Approvals list** shows waiting proposals, longest wait first, with company, salesperson, price and how long each has waited ("2 hours"), plus a count such as "3 waiting".
+**Approvals list** shows waiting proposals, longest wait first, with company, salesperson, price and how long each has waited ("2 hours"), plus a count such as "3 waiting". A proposal that a manager has decided on before is marked "Ada is reviewing", and any manager can still decide.
 
 **Pagination.** Every table (proposals, approvals, team) shows 10 rows a page. Counts and status cards cover all rows, not just the current page, and changing a filter goes back to page 1.
 
@@ -260,6 +260,7 @@ Client name, client email, company, date of call and needs summary are required 
 | Unsupported fact found | "Check this" on the section | `needs_input`, log | Salesperson: screen and card |
 | Daily Claude cap reached | "You've reached today's limit for Claude drafts. You can still edit by hand." | Log | Salesperson, on screen |
 | Manager email | "Submitted, but the manager wasn't notified." + Email again | Stays `pending_approval`, `failed` send, log | Salesperson: screen and card. It still appears in the manager's list |
+| The only manager emailed can't approve any more | "Manager wasn't notified", naming them + Email again | Stays `pending_approval`, warning in the log | Salesperson: screen and card. Email again reaches every active manager |
 | Some managers emailed, others not | "Ada was emailed. Ben wasn't." | One row per person, log | Salesperson: screen and card |
 | No active manager to email | "Submitted, but there's no manager to approve it yet. Ask an admin to add one." | Stays `pending_approval`, log | Salesperson: screen and card. Admins: warning on Team |
 | Saving the decision | "Your decision wasn't saved. Nothing has changed." | Stays `pending_approval`, log | Manager, on screen |
@@ -549,5 +550,6 @@ Anyone with the public link can press "Log in as demo admin", so without limits 
 - **Delete draft** is only for proposals that were never submitted, not even once. The proposal is hidden rather than erased, so the activity log keeps who deleted it and when.
 - **Status cards:** one proposal opens it, several filter the table. A draft with nothing missing sits under "Needs your input", because the next step is still the salesperson's.
 - **Logging and saving happen together** in one database step for every status change, so one can't succeed without the other.
-- **Migrations:** `0004` covers approval and the client page, `0005` covers sending, the list and deleting, and `0006` covers the Team page.
+- **Migrations:** `0004` covers approval and the client page, `0005` covers sending, the list and deleting, `0006` covers the Team page, and `0007` covers the rule below.
+- **Same manager for later submissions:** a first submission emails every active manager. After a decision, later submissions email only the manager who decided last, even if that approval was cancelled. If they are deactivated or have another role, every active manager is emailed. It stays in every manager's list, so someone else can step in.
 - **PDF headings** always sit on the same page as the start of their text, and a list number never separates from its item.

@@ -9,16 +9,16 @@ import { DecidedTable } from "./DecidedTable";
 import { WaitingTable } from "./WaitingTable";
 
 function headline(waiting?: number) {
-  if (waiting === undefined) return "Approvals";
-  if (waiting === 0) return "Nothing to review";
-  return waiting === 1 ? "One proposal to review" : `${waiting} proposals to review`;
+  if (waiting === undefined) return undefined;
+  if (waiting === 0) return "Nothing to review right now.";
+  return waiting === 1 ? "You have one proposal to review." : `You have ${waiting} proposals to review.`;
 }
 
-export function ApprovalsScreen() {
+export function ApprovalsScreen({ greeting }: { greeting: string }) {
   const { data, error, isPending, isFetching, refetch } = useApprovals();
   return (
     <>
-      <PageHeader title={headline(data?.waiting.length)} description="Nothing goes to a client until you approve it." />
+      <PageHeader title={greeting} description={headline(data?.waiting.length)} note="Nothing goes to a client until you approve it." />
       {isPending && <Card title="Waiting for you" description="Loading…" />}
       {error && (
         <Card>

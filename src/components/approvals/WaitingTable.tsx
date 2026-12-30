@@ -7,6 +7,7 @@ import { StatusPill } from "@/components/ui/StatusPill";
 import { Cell, Row, Table } from "@/components/ui/Table";
 import { usePagination } from "@/hooks/shared/usePagination";
 import { formatMoment, formatWait } from "@/lib/format/dates";
+import { firstName } from "@/lib/format/names";
 import type { ReviewSummary } from "@/types/review";
 
 /** Every proposal waiting for a decision, longest wait first. */
@@ -24,7 +25,16 @@ export function WaitingTable({ reviews }: { reviews: ReviewSummary[] }) {
       <Table label="Proposals waiting for a decision" columns={["Client", "Salesperson", "Price", "Waiting for"]}>
         {visible.map((review) => (
           <Row key={review.id} heading={<ClientName company={review.companyName} client={review.clientName} href={`/approvals/${review.id}`} />}>
-            <Cell>{review.isOwn ? `${review.salespersonName} (you)` : review.salespersonName}</Cell>
+            <Cell>
+              {review.isOwn ? `${review.salespersonName} (you)` : review.salespersonName}
+              {review.reviewer && (
+                <div className="mt-1">
+                  <StatusPill tone="neutral">
+                    {review.reviewer.isYou ? "You are reviewing" : `${firstName(review.reviewer.name)} is reviewing`}
+                  </StatusPill>
+                </div>
+              )}
+            </Cell>
             <Cell>
               <strong className="font-semibold">{review.price}</strong>
             </Cell>

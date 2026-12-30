@@ -36,14 +36,14 @@ function TeamContent({ team }: { team: Team }) {
   );
 }
 
-export function TeamScreen({ isAdmin }: { isAdmin: boolean }) {
+export function TeamScreen({ isAdmin, title }: { isAdmin: boolean; title: string }) {
   const { data, error, isPending, isFetching, refetch } = useTeam();
   const description = isAdmin
     ? "Add people, change what they can do, and move proposals when someone leaves."
     : "See who's on the team, and add salespeople.";
   return (
     <>
-      <PageHeader title="Team" description={description} />
+      <PageHeader title={title} description={description} />
       {isPending && <Card title="People" description="Loading…" />}
       {error && (
         <Card>
