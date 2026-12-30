@@ -10,6 +10,11 @@ const NAMED_DAY =
   /\b(?:January|February|March|April|June|July|August|September|October|November|December|(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day|(?<=\b(?:[Ii]n|[Bb]y|[Bb]efore|[Uu]ntil|[Ff]rom|[Dd]uring|[Ee]arly|[Ll]ate|[Mm]id) )May|May(?= \d))\b/g;
 const VAGUE_TIME = /\b(?:(?:a )?(?:few|couple of)|several|within (?:a|an|the)|in the (?:next|coming)) (?:\w+ )?(?:hour|day|week|month|quarter|year)s?\b/gi;
 
+/** Our own paperwork, which the client has never seen. "Release notes" and "clinical notes" are fine. */
+const OUR_NOTES =
+  /\b(?:(?:your|the|our|my|these|those) (?:(?:discovery|sales|meeting|phone|call) )*|(?:discovery|sales|meeting|call) )notes\b|\b(?:your|the|our) supporting material\b/gi;
+const NOT_FOR_CLIENT = "The client reads this and hasn't seen any notes. Edit it to say “You mentioned…”, or state it directly.";
+
 export type FactSources = {
   /** What the salesperson has stated or accepted. Any fact may come from here. */
   trusted: string;
@@ -35,8 +40,8 @@ export function sourcesFromDetails(details: ProposalDetails): FactSources {
 }
 
 /**
- * Finds anything specific in a section that the salesperson didn't provide. It covers numbers,
- * amounts, dates, percentages, links and quotes. It can't judge names or vague claims, which is
+ * Finds anything specific in a section that the salesperson didn't provide, and any mention of our
+ * own notes. It covers numbers, amounts, dates, percentages, links and quotes. It can't judge names or vague claims, which is
  * why a manager still reads every proposal.
  */
 export function checkFacts(section: DraftedSection, { trusted, background, fields }: FactSources): FactCheck[] {
@@ -68,6 +73,7 @@ export function checkFacts(section: DraftedSection, { trusted, background, field
       if (!mentioned.includes(simplify(found))) flag(found, "This isn't in your notes.");
     }
   }
+  for (const [found] of text.matchAll(OUR_NOTES)) flag(found, NOT_FOR_CLIENT);
   for (const { text: found, reason } of findUnfinishedBlanks(text)) flag(found, reason);
   for (const { claim, field, quote } of section.sources) {
     if (!quote.trim() || !simplify(fields[field] ?? "").includes(simplify(quote))) {

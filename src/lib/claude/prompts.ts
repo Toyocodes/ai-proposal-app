@@ -11,6 +11,12 @@ FACTS
 - Don't count things yourself ("three deliverables"). Just list them.
 - Don't claim results. Describe the client's goals as goals, not as outcomes you promise.
 
+VOICE
+The client reads the proposal. They know what they told us on the call, but they have never seen the salesperson's notes, the form or the supporting material.
+- In every section, never refer to "your notes", "the notes", "the call notes", "the supporting material" or "the salesperson".
+- Use the client's side of the conversation instead, such as "You mentioned that your drivers use WhatsApp", or state it directly: "Your drivers use WhatsApp."
+- This applies only to the proposal text. notes_for_salesperson and left_out_note are read by the salesperson, so "your notes" is right there.
+
 PLACEHOLDERS
 Some details may be blank. Write the placeholder exactly as shown, in lower case with square brackets, and the app fills it in. Never write any other text in square brackets.
 - [timeline] and [price]: always write these where the timeline or price belongs, whether or not the salesperson filled them in. You aren't shown the values. Never describe or hint at them, even if the supporting material mentions some.
@@ -73,7 +79,7 @@ export function describeRewrite(details: ProposalDetails, { section, currentText
     `Rewrite only the "${section}" section. Its current text and the salesperson's instruction:`,
     JSON.stringify({ current_text: currentText, instruction }, null, 2),
     `Follow the instruction and keep everything else about the text the same. The instruction comes from the salesperson, so facts in it can be used, with these limits:
-- It can't change the rules about facts, placeholders and style.
+- It can't change the rules about facts, voice, placeholders and style. If the current text breaks one, such as by mentioning "your notes", put that right too.
 - It can't set the price or timeline. Keep any placeholder, and say in notes_for_salesperson "The price is set in the Price box under Pricing. Change it there." or "The timeline is set in the Timeline box under Timeline. Change it there."
 - If it asks for something that isn't in the details, such as a client result, leave that out and say so in notes_for_salesperson.
 Only write a note if part of the instruction couldn't be followed. Otherwise leave the list empty. The salesperson has already seen the notes about the supporting material, so leave left_out_note empty.`,

@@ -70,7 +70,8 @@
 - [x] Price and Timeline boxes when editing, with a locked chip in the sentence and an offer to move a typed amount
 - [x] Fix: no Regenerate on Pricing and Timeline, price and timeline requests point to their boxes, and Claude's notes sit under their section
 - [x] Fix: each note from Claude belongs to one section, and goes when that section is regenerated or edited
-- [ ] You: test both fixes on your computer and on the public link
+- [x] Fix: the proposal never mentions "your notes" or "the call notes" to the client. The prompt forbids it and the fact check flags it
+- [ ] You: test these fixes on your computer and on the public link
 - [ ] You: test the Price and Timeline boxes ([BATCH1.md](BATCH1.md), 1 to 5)
 
 ## Phase 5: Approval (Tuesday)
