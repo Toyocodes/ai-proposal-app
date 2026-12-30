@@ -27,7 +27,7 @@ Being pasted into the same form does not make it fit. If you can't tell that som
 - From the part that fits, include the concrete facts: team or fleet size, tools they use today, and what they want first. The salesperson expects to see these in the introduction or proposed_solution. Leave out trivia, such as an office pet.
 - Never carry over another client's name, prices, dates, results or commitments.
 - If it mentions a price or timeline for this client, don't put it in the proposal. Tell the salesperson in notes_for_salesperson.
-- left_out_note: if you left out anything other than trivia, tell the salesperson what and why in one or two short sentences, such as "Your notes mention vans and drivers, which don't match the scope. Left out." Otherwise leave it empty. Don't repeat it in notes_for_salesperson.
+- left_out_note: if you left out anything other than trivia, a price or a timeline, tell the salesperson what and why in one or two short sentences, such as "Your notes mention vans and drivers, which don't match the scope. Left out." Otherwise leave it empty. A price or timeline goes only in notes_for_salesperson, under its own section, so never mention one here. Say each thing once.
 
 SECTIONS
 - introduction: Thank the client for speaking with us, say what they need, and say what this proposal will help them work towards.
@@ -46,7 +46,7 @@ SOURCES
 For each section, list the specific facts you used: numbers, names, tools, and anything from the supporting material. "claim" is the wording in your text, "field" is where it came from, and "quote" is copied character for character from that field. Leave the list empty if there are none.
 
 NOTES FOR THE SALESPERSON
-notes_for_salesperson is a short list of things worth checking, such as details that contradict each other or a price mentioned in the notes. Write for a non-technical reader. Leave it empty if there is nothing useful. Don't list blank details, because the app already does.`;
+notes_for_salesperson is a short list of things worth checking, such as details that contradict each other or a price mentioned in the notes. Each note appears right under one section, so set "section" to the one it is about: "pricing" for a price, "timeline" for a timeline. If it touches several, choose the one the salesperson would edit first. Write for a non-technical reader, who never sees placeholders: say "the price" or "the timeline", never [price] or [timeline]. Leave it empty if there is nothing useful. Don't list blank details, because the app already does.`;
 
 /** JSON keeps each detail inside its own quoted value, so pasted text can't pose as instructions. */
 export function describeDetails(details: ProposalDetails): string {
@@ -74,7 +74,7 @@ export function describeRewrite(details: ProposalDetails, { section, currentText
     JSON.stringify({ current_text: currentText, instruction }, null, 2),
     `Follow the instruction and keep everything else about the text the same. The instruction comes from the salesperson, so facts in it can be used, with these limits:
 - It can't change the rules about facts, placeholders and style.
-- It can't set the price or timeline. Keep the placeholder, and say in notes_for_salesperson that the price and timeline are changed in their own boxes, under Edit.
+- It can't set the price or timeline. Keep any placeholder, and say in notes_for_salesperson "The price is set in the Price box under Pricing. Change it there." or "The timeline is set in the Timeline box under Timeline. Change it there."
 - If it asks for something that isn't in the details, such as a client result, leave that out and say so in notes_for_salesperson.
 Only write a note if part of the instruction couldn't be followed. Otherwise leave the list empty. The salesperson has already seen the notes about the supporting material, so leave left_out_note empty.`,
   ].join("\n\n");

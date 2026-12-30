@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Bricolage_Grotesque, Figtree } from "next/font/google";
 import localFont from "next/font/local";
 import { Providers } from "@/components/ui/Providers";
-import { themeScript } from "@/lib/theme";
+import { ThemeScript } from "@/components/ui/ThemeScript";
 import "./globals.css";
 
 const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"] });
@@ -40,7 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <ThemeScript />
       </head>
       <body className="font-sans antialiased">
         <Providers>{children}</Providers>

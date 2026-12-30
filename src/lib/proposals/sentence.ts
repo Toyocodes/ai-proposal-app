@@ -21,12 +21,16 @@ export function restoreTokens(before: string, after: string, missing: string[]):
   return { text: start + gap(start, /[\p{L}\d]$/u) + missing.join(" ") + gap(end, /^[\p{L}\d]/u) + end, at };
 }
 
-const WATCHED = {
-  pricing: { field: "estimated_pricing", noun: "price", token: "[price]" },
-  timeline: { field: "proposed_timeline", noun: "timeline", token: "[timeline]" },
+/** The two details Claude never sees. Each has a box in its own section, which only a person changes. */
+export const VALUE_BOXES = {
+  pricing: { field: "estimated_pricing", noun: "price", label: "Price", title: "Pricing", token: "[price]" },
+  timeline: { field: "proposed_timeline", noun: "timeline", label: "Timeline", title: "Timeline", token: "[timeline]" },
 } as const;
 
-export type ValueOffer = (typeof WATCHED)[keyof typeof WATCHED] & { value: string };
+export type BoxSection = keyof typeof VALUE_BOXES;
+export const isBoxSection = (key: SectionKey): key is BoxSection => key in VALUE_BOXES;
+
+export type ValueOffer = (typeof VALUE_BOXES)[BoxSection] & { value: string };
 
 /** "2026" is more likely a year than a price. */
 const looksLikePrice = (text: string, value: number) => value >= 100 && !/^(?:19|20)\d\d$/.test(text);
@@ -36,7 +40,7 @@ const looksLikePrice = (text: string, value: number) => value >= 100 && !/^(?:19
  * before. The app offers to move it into its box, so there is only ever one price and one timeline.
  */
 export function findOffer(key: SectionKey, text: string, original: string, declined: string[]): ValueOffer | null {
-  if (key !== "pricing" && key !== "timeline") return null;
+  if (!isBoxSection(key)) return null;
   const values = (source: string) =>
     findNumbers(source)
       .filter(({ kind, text: found, value }) =>
@@ -45,7 +49,7 @@ export function findOffer(key: SectionKey, text: string, original: string, decli
       .map((found) => found.text);
   const known = [...values(original), ...declined];
   const value = values(text).find((found) => !known.includes(found));
-  return value ? { ...WATCHED[key], value } : null;
+  return value ? { ...VALUE_BOXES[key], value } : null;
 }
 
 /**

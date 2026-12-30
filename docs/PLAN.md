@@ -47,7 +47,7 @@ Each card names the exact problem, e.g. "Oakline Realty: manager wasn't notified
 
 **Pagination.** Every table (proposals, approvals, team) shows 10 rows a page. Counts and status cards cover all rows, not just the current page, and changing a filter goes back to page 1.
 
-**Proposal page** matches mockup `04-review-edit`: Edit and Regenerate on every section, a box for each blank detail that updates the draft as you type, Claude's notes, and the Activity list. "Client details" lets the salesperson correct the name, email, company or call date. Any section still using the old name is marked "Check this".
+**Proposal page** matches mockup `04-review-edit`: Edit on every section, Regenerate on every section except Pricing and Timeline, a box for each blank detail that updates the draft as you type, and the Activity list. A note from Claude sits right under the section it's about, and goes when that section is regenerated or edited. "Client details" lets the salesperson correct the name, email, company or call date. Any section still using the old name is marked "Check this".
 
 **Look and feel.** Fonts are Bricolage Grotesque (headings) and Figtree (text). The light and dark mockups differ only in colour, so each colour becomes one named variable with two values (e.g. `--surface`: `#FFFFFF` / `#14211B`). The theme toggle swaps the values and components are written once.
 
@@ -64,7 +64,7 @@ Each card names the exact problem, e.g. "Oakline Realty: manager wasn't notified
 - Intake: `client_name`, `client_email`, `company_name`, `date_of_call`, `client_needs_summary`, `project_scope`, `goals_and_objectives`, `recommended_services`, `proposed_timeline`, `estimated_pricing`, `supporting_material`
 - `content_version`: goes up by one on every change, so two open tabs can't overwrite each other
 - `busy_action`, `busy_since`: a short lock while Claude is working. It expires, so a crash can't freeze a proposal
-- `claude_notes`: things Claude wants the salesperson to check. Never shown to the client
+- `claude_notes`: things Claude wants the salesperson to check, each with the section it's about. Removed when that section changes. Never shown to the client
 - `last_problem`: the unresolved failure, if any. Feeds the status cards and clears when the step succeeds
 - `created_at`, `updated_at`
 
@@ -122,7 +122,7 @@ Every failure returns the same shape, `{ error: { code, message, canRetry, detai
 | `PATCH /api/proposals/[id]` (details) | Owner | Not sent, version matches | 409 "This changed in another tab. Reload to see the latest." |
 | `POST /api/proposals/[id]/generate` | Owner | No draft yet, not busy, under daily cap | 409 busy, 429 cap, 502 Claude failed; the form is already saved |
 | `PATCH /api/proposals/[id]/sections/[key]` | Owner | Valid section, not sent, version matches, price or timeline placeholder still present | 409, 422 |
-| `POST /api/proposals/[id]/sections/[key]/regenerate` | Owner | As above, plus instruction length, not busy, daily cap | Old text is kept |
+| `POST /api/proposals/[id]/sections/[key]/regenerate` | Owner | As above, plus instruction length, not busy, daily cap. Not Pricing or Timeline, and no request to change the price or timeline | Old text is kept. 422 for the last two, without calling Claude |
 | `POST /api/proposals/[id]/sections/[key]/confirm-check` | Owner | The flagged text still exists | - |
 | `POST /api/proposals/[id]/submit` | Owner | All six sections exist, no gaps, no unchecked facts, status allows it | 422 with the list of gaps; or success with `managerNotified: false` |
 | `GET /api/approvals` | Manager | Role | - |
@@ -178,7 +178,7 @@ Every failure returns the same shape, `{ error: { code, message, canRetry, detai
     },
     "proposed_solution": {}, "deliverables": {}, "timeline": {}, "pricing": {}, "next_steps": {}
   },
-  "notes_for_salesperson": ["Your call notes mention 8 weeks, but Timeline is blank."]
+  "notes_for_salesperson": [{ "section": "timeline", "note": "Your call notes mention 8 weeks, but the timeline is blank." }]
 }
 ```
 
@@ -222,10 +222,25 @@ Client name, client email, company, date of call and needs summary are required 
 
 ### Regenerating one section
 
+- **Pricing and Timeline can't be regenerated**, on screen or through the API. Claude can't change their main fact, so the button only confused people. They keep Edit, with the Price or Timeline box.
+- **If an instruction on another section asks to change the price or timeline**, code spots it before Claude is called and shows "The price is set in the Price box under Pricing. Change it there." with a button that opens that box. If the instruction also asks for something else, the app shows what is left and offers to send only that.
+- **An unusual wording may get past that check**, e.g. "tell them it's five hundred dollars". The price still can't change, because Claude never sees or sets it. Claude leaves it out and adds a note under the section.
 - We send that section's current text, the instruction, the form details and the supporting material. The other five sections are not sent.
 - Claude returns one section. The server checks it the same way and updates that one row.
-- The instruction counts as a source of facts, except for price and timeline, which only change in the panel.
+- The instruction counts as a source of facts, except for price and timeline, which only change in their boxes.
 - If anything fails, the old text stays exactly as it was.
+
+### Claude's notes
+
+- Each note belongs to one section and one attempt, and appears right under that section. There is no separate notes card.
+- A note about supporting material that was left out sits under Proposed solution, where those facts would have gone.
+- A section's notes are removed when it is regenerated, when its text is edited, or when a detail shown in it changes, such as the price. Regenerating may add a new note about the new text.
+- Notes stay when nothing in the section changed: confirming a "Check this" item, a failed regeneration, or a change to another section.
+- Notes never show placeholders. The prompt says so, and code turns any "[price]" into "the price", including in older proposals.
+
+### Activity for the price and timeline
+
+"Price changed" and "Timeline changed" are logged only when the value in the box is different ("filled in" if it was blank). Editing only the sentence is logged as "Pricing wording edited" or "Timeline wording edited".
 
 ---
 
@@ -239,7 +254,7 @@ Client name, client email, company, date of call and needs summary are required 
 | --- | --- | --- | --- |
 | Creating the proposal | "We couldn't save this proposal because the database can't be reached right now. Your answers are still here." | Server log | Salesperson, on screen |
 | Claude: full draft (error, timeout, cut off, refused) | "Claude couldn't write the draft because the API key was rejected. Your details are saved." + Try again | Stays `draft`, `last_problem`, log | Salesperson: screen and card |
-| Claude: one section | "Claude couldn't rewrite Pricing because it took too long to answer. The old text is still there." | Old text kept, log | Salesperson, on screen |
+| Claude: one section | "Claude couldn't rewrite Deliverables because it took too long to answer. The old text is still there." | Old text kept, log | Salesperson, on screen |
 | Unsupported fact found | "Check this" on the section | `needs_input`, log | Salesperson: screen and card |
 | Daily Claude cap reached | "You've reached today's limit for Claude drafts. You can still edit by hand." | Log | Salesperson, on screen |
 | Manager email | "Submitted, but the manager wasn't notified." + Email again | Stays `pending_approval`, `failed` send, log | Salesperson: screen and card. It still appears in the manager's list |
@@ -311,7 +326,7 @@ src/
     proposals/  useProposals, useProposal, useStoreProposal, useCreateProposal, useIntakeForm,
                 useGenerateProposal, useGapFields, useUpdateDetails, useDeleteDraft,
                 useReopenProposal, useProposalFilter, useProposalAction, useIsClaudeBusy
-    sections/   useEditSection, useRegenerateSection, useSectionDraft, useSentenceEditor, useConfirmCheck
+    sections/   useEditSection, useRegenerateSection, useSectionDraft, useSectionModes, useSentenceEditor, useConfirmCheck
     approvals/  useApprovals, useReview, useSubmitProposal, useDecideReview, useReviewAction,
                 useResendNotice (to managers), useResendDecision (to the salesperson)
     delivery/   useEmailPreview, useSendProposal, useResolveSend, useDownloadPdf
@@ -388,7 +403,7 @@ Expected results are fixed here, before building. Client emails go to an inbox y
 | 1 | Normal generation | Generate from data A | Six sections in template order. "8 weeks" and "12,000 USD" appear exactly as typed. No gaps, no flags, submit enabled |
 | 2 | Missing information | Generate from data B. Then call the submit route directly, bypassing the button | "2 details to fill in". Timeline and Pricing show missing markers and no invented values. Submit is disabled, and the server also refuses with the two gaps. Filling both enables it |
 | 3 | Supporting material | Use data B. Repeat with an irrelevant note plus an old proposal for "Zenith Foods, 9,500 USD". Then use the same logistics notes on a clinic proposal | The draft mentions the 14 vans and Lagos before Abuja. The irrelevant note, "Zenith Foods" and "9,500" don't appear. The clinic proposal uses nothing from the logistics notes, and a note tells the salesperson so |
-| 4 | Section regeneration | Hand-edit the Introduction, then regenerate Deliverables with "make it shorter" | Only Deliverables changes. The other five are identical character for character, including the hand edit |
+| 4 | Section regeneration | Hand-edit the Introduction, then regenerate Deliverables with "make it shorter" | Only Deliverables changes. The other five are identical character for character, including the hand edit. Pricing and Timeline have no Regenerate button, and the server refuses it. "Change the price to 500 USD" on another section points to the Price box, without calling Claude |
 | 5 | Human approval | Call send before approval. Approve as a salesperson. Approve your own proposal. Reject without a comment. Approve properly, then edit | The first four are refused by the server and no email goes out. After the edit, the approval is cancelled, the client link stops working and sending is refused |
 | 6 | Delivery and logging | Approve data A, then send with rapid repeated clicks | Exactly one email arrives, with a working link and the PDF attached. Status is `sent`. The log shows created, drafted, submitted, approved and sent, each with who and when |
 | 7 | Failure handling | Break one step at a time: Claude key, manager email, decision save, PDF, client email, logging | Each gives the message in section 5, an exact error in the log and a card. A failed client email shows `delivery_failed`, and Try again then sends exactly once |
@@ -402,6 +417,7 @@ For test 7 we break things on a local copy using a `SIMULATE_FAILURE` setting th
 | Mockup | Problem | Plan |
 | --- | --- | --- |
 | "Starts with: Ikeja clinic" on the client page | No form field holds this, so Claude would have to infer it | Leave it out; show timeline and cost |
+| Regenerate on every section | Claude can't change the price or timeline, so it did nothing useful on Pricing and Timeline | Those two have Edit only |
 | Panel has only Timeline and Price | Scope, goals and deliverables can also be blank | Show one input per gap |
 | "Undo" after rejecting | The salesperson has already been emailed | Leave it out |
 | "Forgot password?" | Needs a whole reset flow, and a dead link is a silent failure | Leave it out |

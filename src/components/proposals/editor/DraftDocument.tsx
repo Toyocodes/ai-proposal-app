@@ -1,5 +1,6 @@
 import { StatusPill } from "@/components/ui/StatusPill";
 import { useIsClaudeBusy } from "@/hooks/proposals/useIsClaudeBusy";
+import { useSectionModes } from "@/hooks/sections/useSectionModes";
 import { countIssues } from "@/lib/proposals/countIssues";
 import { isEditable, STATUS_DISPLAY } from "@/lib/proposals/statusDisplay";
 import type { Proposal, ProposalDetails } from "@/types/proposal";
@@ -15,6 +16,7 @@ type DraftDocumentProps = {
 export function DraftDocument({ proposal, details }: DraftDocumentProps) {
   const locked = useIsClaudeBusy(proposal.id) || proposal.isWriting;
   const editable = isEditable(proposal.status);
+  const { modeOf, setMode, openBox } = useSectionModes();
 
   return (
     <article className="overflow-hidden rounded-[20px] border border-line bg-surface">
@@ -28,6 +30,10 @@ export function DraftDocument({ proposal, details }: DraftDocumentProps) {
           key={section.key}
           proposalId={proposal.id}
           section={section}
+          notes={proposal.claudeNotes.filter((note) => note.section === section.key)}
+          mode={modeOf(section.key)}
+          onMode={(mode) => setMode(section.key, mode)}
+          onOpenBox={openBox}
           details={details}
           editable={editable}
           locked={locked}

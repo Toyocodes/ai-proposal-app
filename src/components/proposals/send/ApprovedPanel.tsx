@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/Button";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { DownloadPdfButton } from "@/components/ui/DownloadPdfButton";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
+import { Icon } from "@/components/ui/Icon";
 import { useReopenProposal } from "@/hooks/proposals/useReopenProposal";
 import type { useSendProposal } from "@/hooks/delivery/useSendProposal";
 import { formatMoment } from "@/lib/format/dates";
@@ -45,7 +46,7 @@ export function ApprovedPanel({ proposal, review, send }: ApprovedPanelProps) {
       <ErrorNotice error={proposal.problem?.code === "pdf_failed" ? reopen.error : (send.error ?? reopen.error)} />
       <DownloadPdfButton path={`/api/proposals/${proposal.id}/pdf`} variant="brightOutline" />
       <a href={`/p/${review.shareToken}`} target="_blank" rel="noreferrer" className="text-sm font-semibold text-bright-ink">
-        See the page your client gets
+        See the page your client gets <span className="ml-0.5 inline-block align-middle"><Icon name="arrowRight" size={14} /></span>
       </a>
       {canChange && (
         <ConfirmButton

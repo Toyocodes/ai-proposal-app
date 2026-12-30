@@ -42,6 +42,12 @@ export type FactCheck = { text: string; reason: string };
 
 export type ProposalSection = { key: SectionKey; body: string; checks: FactCheck[] };
 
+/**
+ * Something Claude wants the salesperson to know about one section, as Claude last wrote it. It goes
+ * when that section changes. The client never sees it.
+ */
+export type ClaudeNote = { section: SectionKey; text: string };
+
 export type ProposalProblem = { code: string; message: string; detail: string };
 
 export type ActivityEntry = {
@@ -73,7 +79,7 @@ export type Proposal = {
   details: ProposalDetails;
   /** Empty until Claude has written the draft. */
   sections: ProposalSection[];
-  claudeNotes: string[];
+  claudeNotes: ClaudeNote[];
   /** Newest first. */
   activity: ActivityEntry[];
   isWriting: boolean;

@@ -6,6 +6,7 @@ import { DatabaseError } from "@/lib/errors/DatabaseError";
 import { explainFailure, technicalDetail } from "@/lib/errors/explainFailure";
 import { createSessionClient } from "@/lib/supabase/sessionClient";
 import { SECTION_KEYS, type Proposal } from "@/types/proposal";
+import { tidyNotes } from "./claudeNotes";
 import { loadActivity } from "./loadActivity";
 
 const BUSY_LIMIT_MS = 5 * 60 * 1000;
@@ -68,7 +69,7 @@ export async function loadProposal(id: string): Promise<Proposal | null> {
     salespersonName: salesperson_name,
     details,
     sections: SECTION_KEYS.flatMap((key) => sections.data?.find((section) => section.key === key) ?? []),
-    claudeNotes: claude_notes,
+    claudeNotes: tidyNotes(claude_notes),
     activity,
     isWriting: isBusy(busy_since),
     problem: last_problem,

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { ProposalDetails } from "@/types/proposal";
+import { SECTION_KEYS, type ProposalDetails } from "@/types/proposal";
 
 /** The fields Claude may quote from. Price and timeline are left out because it never sees them. */
 export const SOURCE_FIELDS = [
@@ -39,7 +39,7 @@ export const draftSchema = z.object({
     pricing: drafted,
     next_steps: drafted,
   }),
-  notes_for_salesperson: z.array(z.string()),
+  notes_for_salesperson: z.array(z.object({ section: z.enum(SECTION_KEYS), note: z.string() })),
 });
 
 /** One rewritten section, which may also draw on the instruction and on its own current text. */

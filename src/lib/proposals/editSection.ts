@@ -5,7 +5,7 @@ import type { FactCheck, Proposal, ProposalSection } from "@/types/proposal";
 import { findUnfinishedBlanks, missingTokens, tidyTokens } from "./placeholders";
 import { saveEdit } from "./saveEdit";
 import { SECTION_TITLES } from "./sectionTitles";
-import { livesInBox } from "./sentence";
+import { isBoxSection, livesInBox } from "./sentence";
 import { describeChanges, findChanges, type Changes } from "./updateDetails";
 
 /** A flag stays until its words are gone from the text, or someone confirms it. */
@@ -29,7 +29,8 @@ export async function editSection(
   const isNewText = body !== section.body;
   if (!isNewText && Object.keys(changes).length === 0) return;
 
-  const title = SECTION_TITLES[section.key];
+  // "Timeline edited" would read as if the timeline itself had changed.
+  const title = SECTION_TITLES[section.key] + (isBoxSection(section.key) ? " wording" : "");
   const [missing] = missingTokens(section.key, body, { ...proposal.details, ...changes });
   if (missing) {
     throw new RouteError(422, "token_removed", `This wasn't saved. ${livesInBox(missing)}`);

@@ -1,5 +1,6 @@
 import "server-only";
-import { SECTION_KEYS, type ProposalDetails, type ProposalSection } from "@/types/proposal";
+import { SECTION_KEYS, type ClaudeNote, type ProposalDetails, type ProposalSection } from "@/types/proposal";
+import { LEFT_OUT_SECTION, tidyNotes } from "@/lib/proposals/claudeNotes";
 import { askClaude, type ClaudeResult } from "./askClaude";
 import { cleanBody } from "./cleanBody";
 import { draftSchema } from "./draftSchema";
@@ -7,11 +8,9 @@ import { emptyAnswer } from "./explainClaudeError";
 import { checkFacts, sourcesFromDetails } from "./factCheck";
 import { describeDetails, SYSTEM_PROMPT } from "./prompts";
 
-type Draft = { sections: ProposalSection[]; notes: string[] };
+type Draft = { sections: ProposalSection[]; notes: ClaudeNote[] };
 
 const LEFT_OUT = "Your supporting material doesn't match this client's needs or scope, so it was left out.";
-
-export const tidyNotes = (notes: string[]) => [...new Set(notes.map((note) => note.trim()).filter(Boolean))].slice(0, 6);
 
 export async function generateDraft(details: ProposalDetails): Promise<ClaudeResult<Draft>> {
   const result = await askClaude({
@@ -36,5 +35,9 @@ export async function generateDraft(details: ProposalDetails): Promise<ClaudeRes
 
   // The salesperson is always told when their notes weren't used, even if Claude forgets to say so.
   const note = material.left_out_note.trim() || (leftOut ? LEFT_OUT : "");
-  return { ok: true, value: { sections, notes: tidyNotes([note, ...notes_for_salesperson]) }, usage: result.usage };
+  const notes = tidyNotes([
+    { section: LEFT_OUT_SECTION, text: note },
+    ...notes_for_salesperson.map(({ section, note: text }) => ({ section, text })),
+  ]).slice(0, 6);
+  return { ok: true, value: { sections, notes }, usage: result.usage };
 }

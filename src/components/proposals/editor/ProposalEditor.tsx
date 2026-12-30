@@ -7,7 +7,6 @@ import { isEditable } from "@/lib/proposals/statusDisplay";
 import type { Proposal } from "@/types/proposal";
 import { ActivityList } from "../shared/ActivityList";
 import { ChangesRequested } from "./ChangesRequested";
-import { ClaudeNotes } from "./ClaudeNotes";
 import { DeleteDraft } from "./DeleteDraft";
 import { DraftDocument } from "./DraftDocument";
 import { GapPanel } from "./GapPanel";
@@ -20,7 +19,6 @@ export function ProposalEditor({ proposal }: { proposal: Proposal }) {
   const side = (
     <>
       {editable ? <GapPanel proposal={proposal} fields={fields} /> : <WaitingPanel proposal={proposal} />}
-      {editable && <ClaudeNotes notes={proposal.claudeNotes} />}
       <ActivityList activity={proposal.activity} />
       <DeleteDraft proposal={proposal} />
     </>

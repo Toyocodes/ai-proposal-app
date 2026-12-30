@@ -1,15 +1,30 @@
 import "server-only";
 import { RouteError } from "@/lib/api/RouteError";
-import { tidyNotes } from "@/lib/claude/generateDraft";
 import { rewriteSection } from "@/lib/claude/rewriteSection";
 import { explainFailure, technicalDetail } from "@/lib/errors/explainFailure";
 import { callDatabase } from "@/lib/supabase/callDatabase";
 import type { Proposal, ProposalSection } from "@/types/proposal";
+import { setInBox, splitRequest } from "./boxRequests";
+import { tidyNotes } from "./claudeNotes";
 import { DAILY_CLAUDE_LIMIT, throwIfRefused } from "./refusals";
 import { saveEdit } from "./saveEdit";
 import { SECTION_TITLES } from "./sectionTitles";
+import { isBoxSection, VALUE_BOXES } from "./sentence";
 
 const UNCHANGED = "The old text is still there.";
+
+/** The price and timeline have one value each, in a box that only a person changes. */
+function refuseBoxRequest({ key }: ProposalSection, instruction: string) {
+  if (isBoxSection(key)) {
+    const { noun, title } = VALUE_BOXES[key];
+    const message = `${title} can't be regenerated, because only you can set the ${noun}. Choose Edit under ${title} instead.`;
+    throw new RouteError(422, "edit_only", message);
+  }
+  const { boxes } = splitRequest(instruction);
+  if (boxes.length > 0) {
+    throw new RouteError(422, "set_in_box", `Nothing was sent to Claude. ${boxes.map(setInBox).join(" ")}`);
+  }
+}
 
 /** Locks the proposal, asks Claude once, then replaces this one section or leaves it as it was. */
 export async function regenerateSection(
@@ -19,6 +34,7 @@ export async function regenerateSection(
   section: ProposalSection,
   instruction: string,
 ) {
+  refuseBoxRequest(section, instruction);
   const title = SECTION_TITLES[section.key];
   const base = { p_actor: actorId, p_proposal: proposal.id };
   const started = await callDatabase<{ usage_id: number } | { error: string }>("start_section", {
@@ -55,7 +71,7 @@ export async function regenerateSection(
       event: "section_regenerated",
       message: `${title} regenerated: “${instruction}”`,
       sections: [{ ...result.value.section, written_by: "claude" }],
-      notes: tidyNotes([...result.value.notes, ...proposal.claudeNotes]),
+      newNotes: tidyNotes(result.value.notes.map((text) => ({ section: section.key, text }))).slice(0, 3),
       usage: { id: started.usage_id, ...result.usage },
     });
   } catch (error) {
