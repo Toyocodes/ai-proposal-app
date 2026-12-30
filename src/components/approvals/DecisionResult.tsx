@@ -23,7 +23,12 @@ export function DecisionResult({ review }: { review: Review }) {
         {isApproved ? "Approved" : `Sent back to ${salesperson}`} by {review.decidedByName}: {formatMoment(review.decidedAt!)}.
         {review.comment && ` “${review.comment}”`}
       </Alert>
-      {allTold ? (
+      {review.needsNewOwner ? (
+        <Alert tone="warn">
+          Your decision is saved, but {salesperson} can&apos;t work on this any more, so nobody was emailed. Ask an admin to choose
+          a new owner on the Team page.
+        </Alert>
+      ) : allTold ? (
         <p className="text-sm text-muted">{sentence}</p>
       ) : (
         <>

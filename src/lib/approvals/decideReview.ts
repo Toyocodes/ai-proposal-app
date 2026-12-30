@@ -40,10 +40,21 @@ export async function decideReview(actorId: string, review: Review, { decision, 
   try {
     const decided = await loadReview(review.id, actorId);
     if (!decided) throw new Error("The submission wasn't found after saving the decision.");
-    await sendNotices(actorId, "decision_notice", decided);
+    if (decided.needsNewOwner) await reportNoOwner(actorId, decided);
+    else await sendNotices(actorId, "decision_notice", decided);
   } catch (error) {
     const saved = decision === "approved" ? "Your approval is saved" : "Your comment is saved";
     const message = `${saved}, but we can't confirm that ${salesperson} was emailed because ${explainFailure(error)}. Reload the page to check.`;
     throw new RouteError(500, "decided_not_notified", message, false, technicalDetail(error));
   }
 }
+
+/** There's nobody to email, so it goes in the activity instead. Moving the proposal clears it. */
+const reportNoOwner = (actorId: string, { proposalId, submittedByName }: Review) =>
+  callDatabase("report_problem", {
+    p_actor: actorId,
+    p_proposal: proposalId,
+    p_code: "no_owner",
+    p_message: `Nobody was emailed about the decision, because ${submittedByName} no longer works on this proposal`,
+    p_detail: "The owner's account is deactivated or has another role.",
+  });

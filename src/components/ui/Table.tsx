@@ -8,7 +8,7 @@ type TableProps = { columns: string[]; children: ReactNode; label: string };
 export function Table({ columns, children, label }: TableProps) {
   return (
     <div className="overflow-x-auto border-t border-line">
-      <table aria-label={label} className="w-full min-w-[720px] border-separate border-spacing-0 text-left text-[15px]">
+      <table aria-label={label} className="w-full min-w-[640px] border-separate border-spacing-0 text-left text-[15px]">
         <thead>
           <tr>
             {columns.map((column) => (

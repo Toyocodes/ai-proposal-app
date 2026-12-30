@@ -31,6 +31,9 @@ export async function loadReview(id: string, readerId: string): Promise<Review |
   const failed = proposal.error ?? latest.error ?? emails.error;
   if (failed) throw new DatabaseError("Reading the submission failed", failed);
   if (!proposal.data) return null;
+  // Managers may read their colleagues' profiles. A salesperson is only ever the owner.
+  const owner = await supabase.from("profiles").select("role, is_active").eq("id", proposal.data.owner_id).maybeSingle();
+  if (owner.error) throw new DatabaseError("Reading the salesperson's profile failed", owner.error);
 
   const newest = latest.data?.[0]?.id;
   return {
@@ -40,6 +43,7 @@ export async function loadReview(id: string, readerId: string): Promise<Review |
     isCancelled: row.voided_at !== null,
     newerReviewId: newest && newest !== id ? newest : null,
     isOwn: [proposal.data.created_by, proposal.data.owner_id, row.submitted_by].includes(readerId),
+    needsNewOwner: !(owner.data?.is_active && owner.data.role === "salesperson"),
     activity,
   };
 }

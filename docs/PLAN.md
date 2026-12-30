@@ -24,8 +24,8 @@ Sections 1 to 9 follow the order you asked for. Section 10 lists where I suggest
 | `/proposals/[id]` | Owner | **Before approval:** the six sections, the "details to fill in" panel and activity. **After approval:** progress bar, exact email preview, send panel and activity | Submit for approval, or Send to client |
 | `/approvals` | Manager | Proposals waiting (a short list if there is more than one) and recent decisions | Open a proposal |
 | `/approvals/[id]` | Manager | Price, timeline and missing-details tiles, full proposal, decision panel, activity. The notification email links here | Approve, or Reject with comment |
-| `/team` | Admin, manager | People, their role and status. Phase 10, see section 12 | Add a person |
-| `/set-password` | Anyone with an invitation link | A new password form. Phase 10 | Save password |
+| `/team` | Admin, manager | People, their role and status, and for admins the open proposals and activity. See section 12 | Add a person |
+| `/set-password` | Anyone with an invitation link | A new password form | Save and log in |
 | `/p/[token]` | Anyone with the link | Approved proposal only, view-only | Download PDF |
 
 `/` redirects to the right home page for the person's role. If a manager opens the email link while logged out, they log in and land on that proposal.
@@ -261,7 +261,7 @@ Client name, client email, company, date of call and needs summary are required 
 | Daily Claude cap reached | "You've reached today's limit for Claude drafts. You can still edit by hand." | Log | Salesperson, on screen |
 | Manager email | "Submitted, but the manager wasn't notified." + Email again | Stays `pending_approval`, `failed` send, log | Salesperson: screen and card. It still appears in the manager's list |
 | Some managers emailed, others not | "Ada was emailed. Ben wasn't." | One row per person, log | Salesperson: screen and card |
-| No active manager to email | "Submitted, but there's no manager to approve it yet. Ask an admin to add one." | Stays `pending_approval`, log | Salesperson: screen and card. Admins: warning on Team (Phase 10) |
+| No active manager to email | "Submitted, but there's no manager to approve it yet. Ask an admin to add one." | Stays `pending_approval`, log | Salesperson: screen and card. Admins: warning on Team |
 | Saving the decision | "Your decision wasn't saved. Nothing has changed." | Stays `pending_approval`, log | Manager, on screen |
 | Decision email | Manager: "Approved, but Tolu wasn't emailed." + Email again | Decision stands, `failed` send, log | Manager on screen; salesperson by card |
 | PDF while sending | "We couldn't create the PDF, so nothing was sent." | Stays `approved`, `last_problem`, log | Salesperson: screen and card |
@@ -301,7 +301,6 @@ The **alert email** goes to `GMAIL_USER`. It is for cases where the database its
 | `GMAIL_USER`, `GMAIL_APP_PASSWORD` | Email |
 | `DEMO_ADMIN_EMAIL`, `DEMO_SALESPERSON_EMAIL`, `DEMO_MANAGER_EMAIL`, `DEMO_PASSWORD` | Demo buttons |
 | `APP_URL` | Links in emails |
-| `SETUP_CHECK_KEY` | Temporary: unlocks the Phase 1 test page |
 
 - `.gitignore` covers `.env*` **before your first commit**, with an exception for `.env.example`, which holds names only.
 - Files that use secrets import `server-only`, so the build fails if one is pulled into browser code.
@@ -321,23 +320,22 @@ src/
   app/
     login/  proposals/  proposals/new/  proposals/[id]/
     approvals/  approvals/[id]/  p/[token]/
-    team/  set-password/     Phase 10
+    team/  set-password/
     api/                     one folder per route in section 3
   components/
     ui/                      Button, Input, Card, StatusPill, Alert, ThemeToggle...
     layout/                  Sidebar, PageHeader
-    auth/                    LoginForm, DemoLoginButtons
+    auth/                    AuthPage, LoginForm, DemoLoginButtons, SetPasswordForm
     proposals/list/          StatusCards, ProposalsTable, FilterTabs
     proposals/form/          one file per form group, DraftChecklist
     proposals/editor/        SectionCard, SectionEditor, RegenerateBox, GapPanel, FactCheck
     proposals/send/          ProgressBar, EmailPreview, SendPanel, DeliveryProblem
     proposals/shared/        ProposalBody, ActivityList
     approvals/               ApprovalList, SummaryTiles, DecisionPanel
-    team/                    PeopleTable, AddPersonForm, ReassignPanel (Phase 10)
+    team/                    TeamScreen, TeamWarnings, PeopleTable, AddPersonForm, PersonPanel, RoleForm, ReassignPanel
     client-view/             ClientHeader, ClientSections
   hooks/                     one file per hook, grouped by feature
-    auth/       useLogin, useLogout, useDemoLogin
-                Phase 10: useSetPassword
+    auth/       useLogin, useLogout, useDemoLogin, useSetPassword
     proposals/  useProposals, useProposal, useStoreProposal, useCreateProposal, useIntakeForm,
                 useGenerateProposal, useGapFields, useUpdateDetails, useDeleteDraft,
                 useReopenProposal, useProposalFilter, useProposalAction, useIsClaudeBusy
@@ -345,9 +343,8 @@ src/
     approvals/  useApprovals, useReview, useSubmitProposal, useDecideReview, useReviewAction,
                 useResendNotice (to managers), useResendDecision (to the salesperson)
     delivery/   useEmailPreview, useSendProposal, useResolveSend, useDownloadPdf
-    team/       Phase 10: useTeam, useAddPerson, useUpdatePerson, useResendInvite, useReassignProposals
+    team/       useTeam, useTeamAction, useAddPerson, useUpdatePerson, useResendInvite, useReassignProposals
     shared/     usePagination, useTheme, useFailureReason, useUnsavedWarning
-                Removed before submitting: useSetupStatus, useSendTestEmail, useDownloadTestPdf
   lib/
     api/        fetch helper, query keys, error type
     auth/       requireUser, requireRole
@@ -356,6 +353,7 @@ src/
     email/      transport, templates, sendEmail, classifyError
     pdf/        ProposalDocument, renderPdf, fonts
     supabase/   session client, admin client
+    team/       loadTeam, addPerson, sendInvite, setPassword, updatePerson, reassignProposals, refusals
     log/        logActivity, reportProblem
   types/
   proxy.ts      session refresh and page protection
@@ -462,7 +460,7 @@ For test 7 we break things on a local copy using a `SIMULATE_FAILURE` setting th
 
 ## 12. Team page (added 29 December 2026)
 
-Lets the business manage its own staff without a developer. **The database for it is built in Phase 2. The screens are Phase 10, after all 7 PRD tests pass on the public link.**
+Lets the business manage its own staff without a developer. The tables were built in Phase 2. The screens and `0006_team.sql` were built in Phase 10, after all 7 PRD tests passed on the public link.
 
 ### Who can do what
 
@@ -509,7 +507,7 @@ If the email fails, the account stays and the page says "Added, but the email wa
 - **There is always at least one active admin.** The database itself refuses to remove the last one, even if two people try at the same moment.
 - Nobody can deactivate themselves or change their own role.
 - If there is no active manager, admins see "Proposals can't be approved until you add a manager". Salespeople are told the same when they submit, and the proposal waits.
-- Every action, including a refused one, goes in the activity log with who did it and to whom.
+- Every action, including a refused one, goes in the activity log with who did it and to whom. Admins see the latest 50 on the Team page.
 
 ### Protecting the demo
 
@@ -518,6 +516,7 @@ Anyone with the public link can press "Log in as demo admin", so without limits 
 - The three demo accounts can't be deactivated, re-invited or given another role in the app.
 - Demo accounts can only manage other demo accounts. Anyone they add is marked as demo too.
 - Each account can send at most 10 invitations a day.
+- Demo accounts see only the demo team, so a visitor never sees real colleagues' names or emails.
 
 ### If something fails
 
@@ -528,6 +527,15 @@ Anyone with the public link can press "Log in as demo admin", so without limits 
 | Invitation email | "Added, but the email wasn't sent." + Send a new link | `failed` send, log |
 | Expired or used link | "This link has expired. Ask an admin for a new one." | Log |
 | Deactivating or reassigning | "Nothing was changed. Try again." Each happens completely or not at all | Log |
+
+### Details settled while building
+
+- **Who counts as a manager:** an invited manager who hasn't set their password can't approve anything yet, so the "no manager" warning stays until they do.
+- **Moving proposals** is only possible once their owner is deactivated or has another role. The new owner must be an active salesperson who has joined.
+- **The old name in the text:** if a moved proposal's text still names the person who left, that place is marked "Check this".
+- **The new owner isn't emailed.** The page tells the admin to let them know.
+- **Passwords** need 10 to 72 characters. Saving one also logs the person in.
+- **Forgotten passwords:** there's no reset in the app. Someone who has joined can't be sent a new link.
 
 **Environment variables:** only `DEMO_ADMIN_EMAIL` is new. Password links use the existing `APP_URL`.
 
@@ -541,4 +549,5 @@ Anyone with the public link can press "Log in as demo admin", so without limits 
 - **Delete draft** is only for proposals that were never submitted, not even once. The proposal is hidden rather than erased, so the activity log keeps who deleted it and when.
 - **Status cards:** one proposal opens it, several filter the table. A draft with nothing missing sits under "Needs your input", because the next step is still the salesperson's.
 - **Logging and saving happen together** in one database step for every status change, so one can't succeed without the other.
-- **Migrations:** `0004` covers approval and the client page, and `0005` covers sending, the list and deleting.
+- **Migrations:** `0004` covers approval and the client page, `0005` covers sending, the list and deleting, and `0006` covers the Team page.
+- **PDF headings** always sit on the same page as the start of their text, and a list number never separates from its item.

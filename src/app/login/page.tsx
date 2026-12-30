@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { AuthPage } from "@/components/auth/AuthPage";
 import { LoginForm } from "@/components/auth/LoginForm";
-import { LoginHero } from "@/components/auth/LoginHero";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { getCurrentUser } from "@/lib/auth/getCurrentUser";
 import { DEACTIVATED_MESSAGE } from "@/lib/auth/messages";
 import { HOME_FOR_ROLE } from "@/lib/auth/roles";
@@ -18,14 +17,8 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   if (user?.isActive) redirect(nextPath ?? HOME_FOR_ROLE[user.role]);
 
   return (
-    <div className="flex min-h-screen flex-wrap bg-surface">
-      <LoginHero />
-      <main className="box-border flex min-w-0 flex-[1_1_460px] flex-col gap-8 px-[clamp(20px,4vw,56px)] pt-8 pb-10">
-        <div className="self-end">
-          <ThemeToggle />
-        </div>
-        <LoginForm next={nextPath} notice={user ? DEACTIVATED_MESSAGE : null} />
-      </main>
-    </div>
+    <AuthPage>
+      <LoginForm next={nextPath} notice={user ? DEACTIVATED_MESSAGE : null} />
+    </AuthPage>
   );
 }

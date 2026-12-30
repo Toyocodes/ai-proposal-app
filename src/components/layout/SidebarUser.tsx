@@ -1,17 +1,10 @@
 "use client";
 
 import { Icon } from "@/components/ui/Icon";
+import { Avatar } from "@/components/ui/Avatar";
 import { useLogout } from "@/hooks/auth/useLogout";
 import { ROLE_LABEL } from "@/lib/auth/roles";
 import type { CurrentUser } from "@/types/user";
-
-const avatarColour = { salesperson: "bg-[#ffc84a]", manager: "bg-[#8cc8ff]", admin: "bg-[#cdb8ff]" };
-
-function initials(name: string) {
-  const words = name.trim().split(/\s+/);
-  const last = words.length > 1 ? words[words.length - 1][0] : "";
-  return (words[0][0] + last).toUpperCase();
-}
 
 export function SidebarUser({ user }: { user: Pick<CurrentUser, "fullName" | "role"> }) {
   const logout = useLogout();
@@ -24,12 +17,7 @@ export function SidebarUser({ user }: { user: Pick<CurrentUser, "fullName" | "ro
         </p>
       )}
       <div className="flex items-center gap-[11px] px-1">
-        <span
-          aria-hidden="true"
-          className={`flex size-10 flex-none items-center justify-center rounded-xl text-sm font-bold text-lime-ink ${avatarColour[user.role]}`}
-        >
-          {initials(user.fullName)}
-        </span>
+        <Avatar name={user.fullName} role={user.role} />
         <span className="flex min-w-0 flex-col text-sm font-semibold">
           <span className="wrap-anywhere">{user.fullName}</span>
           <span className="text-[13px] font-normal text-rail-muted">{ROLE_LABEL[user.role]}</span>

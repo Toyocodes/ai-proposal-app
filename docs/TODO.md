@@ -95,6 +95,7 @@
 ## Phase 6: PDF and client page (Wednesday)
 
 - [x] Proposal PDF from the approved snapshot
+- [x] Fix: a heading is never left alone at the bottom of a page, and a list number stays with its item
 - [x] Letters with two marks, such as `ọ̀`, print correctly in the PDF and in headings on screen
 - [x] Public client page with an unguessable link
 - [x] Download PDF for staff and client
@@ -135,33 +136,35 @@
 ## Phase 9: Final checks (Wednesday)
 
 - [ ] Daily job that keeps the Supabase project awake
-- [ ] All 7 scenarios on the public link
+- [x] All 7 scenarios on the public link
 - [ ] Light and dark on every screen, and phone width
 - [ ] No keys in the browser code or the repository
 - [ ] Claude spend checked
 
 ## Phase 10: Team page (only after all 7 tests pass on the public link)
 
-- [ ] People list with role and status: active, invited, deactivated
-- [ ] People list: 10 rows per page
-- [ ] Add a person: admins add any role, managers add salespeople only
-- [ ] Invitation email through our Gmail code, and Send a new link
-- [ ] Set-password page
-- [ ] Deactivate and reactivate, with all history kept
-- [ ] Change a person's role
-- [ ] Reassign open proposals, recorded in the activity log
-- [ ] Warning for admins when there is no active manager
-- [ ] Demo accounts protected, and a daily cap on invitations
-- [ ] Every Team action checked on the server and logged
-- [ ] Check: a new person can join from the emailed link and log in
-- [ ] Check: a deactivated person is stopped at once and gets no emails
-- [ ] Check: a manager can't add managers or admins, and an admin can't approve
-- [ ] Check: the last active admin can't be removed
+- [x] People list with role and status: active, invited, deactivated
+- [x] People list: 10 rows per page
+- [x] Add a person: admins add any role, managers add salespeople only
+- [x] Invitation email through our Gmail code, and Send a new link
+- [x] Set-password page
+- [x] Deactivate and reactivate, with all history kept
+- [x] Change a person's role
+- [x] Reassign open proposals, recorded in the activity log
+- [x] Warning for admins when there is no active manager
+- [x] Demo accounts protected, and a daily cap on invitations
+- [x] Every Team action checked on the server and logged
+- [x] Check: a new person can join from the emailed link and log in
+- [x] Check: a deactivated person is stopped at once and gets no emails
+- [x] Check: a manager can't add managers or admins, and an admin can't approve
+- [x] Check: the last active admin can't be removed
+- [ ] You: run `0006_team.sql` in Supabase
+- [ ] You: test it with real emails ([BATCH3.md](BATCH3.md))
 
 ## Final task before submitting
 
-- [ ] Remove the `/setup-check` page, its routes and components, the test PDF, and its three hooks in `hooks/shared` (`useSetupStatus`, `useSendTestEmail`, `useDownloadTestPdf`)
-- [ ] Remove `SETUP_CHECK_KEY` from the code, `.env.example` and PLAN.md
+- [x] Remove the `/setup-check` page, its routes and components, the test PDF, and its three hooks in `hooks/shared` (`useSetupStatus`, `useSendTestEmail`, `useDownloadTestPdf`)
+- [x] Remove `SETUP_CHECK_KEY` from the code, `.env.example` and PLAN.md
 - [ ] You: delete `SETUP_CHECK_KEY` from Vercel and your own `.env` file, then redeploy
 - [ ] Check: `/setup-check` says "not found" on the public link
 

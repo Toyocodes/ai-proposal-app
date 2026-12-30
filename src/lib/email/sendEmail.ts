@@ -44,10 +44,3 @@ export async function trySendEmail(email: OutgoingEmail): Promise<EmailResult> {
     return { state: "failed", explanation: explainEmailError(error, email.to), detail };
   }
 }
-
-/** For the setup check: throws the plain error if Gmail doesn't accept it. */
-export async function sendEmail(email: OutgoingEmail): Promise<string> {
-  const result = await trySendEmail(email);
-  if (result.state !== "sent") throw new Error(result.detail);
-  return result.messageId;
-}

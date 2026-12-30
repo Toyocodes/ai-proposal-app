@@ -8,15 +8,15 @@ const nextConfig: NextConfig = {
     "/api/**": ["./src/lib/pdf/fonts/*.ttf"],
   },
   // A client's link is private: keep it out of search engines, and out of other sites' visitor logs.
-  headers: async () => [
-    {
-      source: "/p/:path*",
+  // The same goes for the one-time link that lets a new person set their password.
+  headers: async () =>
+    ["/p/:path*", "/set-password"].map((source) => ({
+      source,
       headers: [
         { key: "X-Robots-Tag", value: "noindex, nofollow" },
         { key: "Referrer-Policy", value: "no-referrer" },
       ],
-    },
-  ],
+    })),
   turbopack: {
     rules: {
       "*.css": {

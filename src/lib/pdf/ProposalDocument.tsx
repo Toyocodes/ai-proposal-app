@@ -9,14 +9,14 @@ import { PdfText } from "./PdfText";
 
 const styles = StyleSheet.create({
   page: { paddingTop: 44, paddingBottom: 60, paddingHorizontal: 48, fontFamily: BODY_FONT, fontSize: 11, lineHeight: 1.55, color: "#10241B" },
-  banner: { marginTop: -44, marginHorizontal: -48, paddingTop: 36, paddingBottom: 28, paddingHorizontal: 48, marginBottom: 12, backgroundColor: "#C9F26B" },
+  banner: { marginTop: -44, marginHorizontal: -48, paddingTop: 36, paddingBottom: 28, paddingHorizontal: 48, marginBottom: 5, backgroundColor: "#C9F26B" },
   brand: { fontFamily: HEADING_FONT, fontWeight: 700, fontSize: 13, marginBottom: 26 },
   title: { fontFamily: HEADING_FONT, fontWeight: 700, fontSize: 28, lineHeight: 1.15, marginBottom: 10 },
   muted: { color: "#2F4A1E" },
   facts: { flexDirection: "row", gap: 24, marginTop: 20, paddingTop: 14, borderTopWidth: 1.5, borderTopColor: "#10241B" },
   fact: { flex: 1 },
   value: { fontFamily: HEADING_FONT, fontWeight: 700, fontSize: 16, lineHeight: 1.25 },
-  signOff: { marginTop: 14 },
+  signOff: { marginTop: 21 },
   footer: { position: "absolute", bottom: 26, left: 48, right: 48, flexDirection: "row", justifyContent: "space-between", fontSize: 9, color: "#4A5C52" },
 });
 

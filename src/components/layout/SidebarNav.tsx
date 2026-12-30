@@ -22,7 +22,10 @@ type NavItem = { href: string; label: string; icon: IconName };
 
 const itemsForRole: Record<Role, NavItem[]> = {
   salesperson: [{ href: "/proposals", label: "My proposals", icon: "document" }],
-  manager: [{ href: "/approvals", label: "Approvals", icon: "inbox" }],
+  manager: [
+    { href: "/approvals", label: "Approvals", icon: "inbox" },
+    { href: "/team", label: "Team", icon: "people" },
+  ],
   admin: [{ href: "/team", label: "Team", icon: "people" }],
 };
 

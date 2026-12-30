@@ -37,6 +37,8 @@ export type Review = ReviewStatus & {
   /** A later submission of the same proposal, if there is one. */
   newerReviewId: string | null;
   isOwn: boolean;
+  /** The salesperson has been deactivated or given another role, so nobody can act on the decision. */
+  needsNewOwner: boolean;
   activity: ActivityEntry[];
 };
 

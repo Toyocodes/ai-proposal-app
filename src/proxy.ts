@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { refreshSession } from "@/lib/supabase/refreshSession";
 
 /** Pages that work without logging in. Every other page needs a session. */
-const PUBLIC_PAGES = ["/login", "/setup-check", "/p"];
+const PUBLIC_PAGES = ["/login", "/set-password", "/p"];
 
 const isPublic = (path: string) =>
   PUBLIC_PAGES.some((page) => path === page || path.startsWith(`${page}/`));

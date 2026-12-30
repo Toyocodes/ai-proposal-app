@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from "react";
+import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 
 const controlStyles =
   "box-border w-full min-h-[46px] rounded-xl border bg-surface px-3.5 text-[15px] text-ink";
@@ -68,6 +68,24 @@ export function TextAreaField({
         {...controlProps(field)}
         className={`${controlStyles} ${borderFor(error)} resize-y py-3 leading-normal ${className}`}
       />
+    </Field>
+  );
+}
+
+type SelectFieldProps = FieldProps &
+  Omit<SelectHTMLAttributes<HTMLSelectElement>, "id"> & { options: { value: string; label: string }[] };
+
+export function SelectField({ label, hint, error, options, className = "", ...rest }: SelectFieldProps) {
+  const field = { id: rest.id, label, required: rest.required, hint, error };
+  return (
+    <Field {...field}>
+      <select {...rest} {...controlProps(field)} className={`${controlStyles} ${borderFor(error)} ${className}`}>
+        {options.map(({ value, label: text }) => (
+          <option key={value} value={value}>
+            {text}
+          </option>
+        ))}
+      </select>
     </Field>
   );
 }
