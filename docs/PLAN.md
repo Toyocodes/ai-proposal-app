@@ -265,10 +265,23 @@ Client name, client email, company, date of call and needs summary are required 
 | PDF while sending | "We couldn't create the PDF, so nothing was sent." | Stays `approved`, `last_problem`, log | Salesperson: screen and card |
 | PDF download | "We couldn't create the PDF. Try again." | Log | Whoever clicked. If it was the client, the salesperson gets a card |
 | Client email, definitely failed | "The email didn't go out, so the client has nothing yet." + Try again, Download PDF | `delivery_failed`, log | Salesperson: screen and card |
-| Client email, unconfirmed | "We can't confirm whether this was sent. Check your Gmail Sent folder." | `delivery_failed` with an `unknown` send, log | Salesperson: screen and card |
-| Email sent, but saving that fails | "The email went out, but we couldn't record it. Don't send it again." | Row stays `sending`, so a resend is blocked | Salesperson on screen, alert email |
+| Client email, no answer from Gmail | "We can't confirm whether this was sent. The connection dropped before Gmail answered. Check the Sent folder to confirm." | `delivery_failed` with an `unknown` send, log | Salesperson: screen and card |
+| Email sent, but saving that fails | "The email went out, but we couldn't record it. Don't send it again." After 3 minutes: "Gmail accepted the email, but we couldn't save that it was sent. Check the Sent folder to confirm." | Row stays `sending`, so a resend is blocked. `last_problem` and log, if that second save works | Salesperson: screen and card. Alert email |
+| The app stops mid-send, and nothing was recorded | After 3 minutes: "The app stopped before it could save the result, so we don't know whether Gmail got the email." | Row stays `sending` | Salesperson: screen and card |
 | Logging fails before an action | The action is refused: "Nothing was changed." | Server log | Person, on screen |
 | Logging fails after something that can't be undone | "Done, but we couldn't save it in the activity log." | `last_problem` if possible, server log | Person on screen, alert email |
+
+### Pages that update by themselves
+
+| Page | Checks by itself | Stops when |
+| --- | --- | --- |
+| Proposal | Every 5 seconds while it's with a manager, sending, "can't confirm", or Claude is writing | It's a draft, approved, rejected, sent or failed to send |
+| My proposals | Every 10 seconds while any proposal is with a manager, sending, or Claude is writing | None are |
+| Approvals | Every 10 seconds | Never, while a manager has the app open |
+
+- Hidden tabs don't check. Coming back to the tab checks straight away, including on the manager's page for one proposal.
+- Opening a proposal or generating a draft makes no extra request, because the page uses the answer it already has.
+- If a check fails because the connection or server is down, it keeps trying until it recovers. A check never replaces something being typed.
 
 The **alert email** goes to `GMAIL_USER`. It is for cases where the database itself is the problem, so a card may not be possible.
 

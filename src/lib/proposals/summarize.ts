@@ -1,3 +1,4 @@
+import { NOT_RECORDED, readNotRecorded } from "@/lib/client-email/notRecorded";
 import { firstName } from "@/lib/format/names";
 import { describeNotices } from "@/lib/notices/describeNotices";
 import type { ProposalStatus, ProposalSummary } from "@/types/proposal";
@@ -25,6 +26,7 @@ const count = (number: number, noun: string) => `${number} ${noun}${number === 1
 export function summarize(facts: Facts): Summary {
   const { status, isWriting, clientEmail } = facts;
   if (isWriting) return { status: { tone: "info", label: "Claude is writing" }, nextStep: "Wait for Claude to finish", filters: [], card: null };
+  if (clientEmail === "sending" && readNotRecorded(facts.problem)) return notRecorded(facts);
   if (clientEmail === "sending") return { status: { tone: "info", label: "Sending" }, nextStep: "Wait for the email to go", filters: [], card: null };
   if (clientEmail === "unknown") return unconfirmed(facts);
   if (status === "draft" || status === "needs_input") return beforeSubmitting(facts);
@@ -99,6 +101,16 @@ function approved({ company, review, problem }: Facts): Summary {
     nextStep: "Send it to the client",
     filters: ["needs_you"],
     card: { key: "ready", text: `${company}: approved by ${firstName(review?.decidedByName ?? "a manager")}` },
+  };
+}
+
+function notRecorded({ company, problem }: Facts): Summary {
+  const { title, card } = NOT_RECORDED[readNotRecorded(problem)!];
+  return {
+    status: { tone: "bad", label: title },
+    nextStep: "Don't send it again. Check back in 3 minutes",
+    filters: ["needs_you"],
+    card: { key: "email", text: `${company}: ${card}` },
   };
 }
 

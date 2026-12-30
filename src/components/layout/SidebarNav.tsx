@@ -8,7 +8,7 @@ import type { Role } from "@/types/user";
 
 /** How many proposals are waiting, beside "Approvals". */
 function WaitingCount() {
-  const { data } = useApprovals();
+  const { data } = useApprovals({ live: true });
   if (!data?.waiting.length) return null;
   return (
     <span className="ml-auto min-w-[22px] rounded-full bg-lime px-[7px] py-0.5 text-center text-xs text-lime-ink">

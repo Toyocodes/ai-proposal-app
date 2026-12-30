@@ -24,22 +24,25 @@ type Row = GapDetails & {
 export async function listProposals(actorId: string): Promise<ProposalSummary[]> {
   const rows = await callDatabase<Row[]>("list_proposals", { p_actor: actorId });
   return rows.map((row) => {
-    const clientEmail = row.emails.findLast(({ kind }) => kind === "client");
+    const lastEmail = row.emails.findLast(({ kind }) => kind === "client");
+    const clientEmail = lastEmail ? settledState(lastEmail, CLIENT_EMAIL_LIMIT_MS) : null;
+    const isWriting = isBusy(row.busy_since);
     return {
       id: row.id,
       companyName: row.company_name,
       clientName: row.client_name,
       updatedAt: row.updated_at,
+      isLive: row.status === "pending_approval" || isWriting || clientEmail === "sending",
       ...summarize({
         company: row.company_name,
         status: row.status,
-        isWriting: isBusy(row.busy_since),
+        isWriting,
         hasDraft: row.sections > 0,
         problem: row.problem,
         gaps: findGaps(row).length,
         checks: row.checks,
         review: row.review && toReviewStatus(row.review, row.emails),
-        clientEmail: clientEmail ? settledState(clientEmail, CLIENT_EMAIL_LIMIT_MS) : null,
+        clientEmail,
       }),
     };
   });

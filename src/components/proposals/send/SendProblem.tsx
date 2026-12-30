@@ -7,7 +7,11 @@ import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { TechnicalDetails } from "@/components/ui/TechnicalDetails";
 import { useResolveSend } from "@/hooks/delivery/useResolveSend";
 import type { useSendProposal } from "@/hooks/delivery/useSendProposal";
+import { ApiError } from "@/lib/api/apiFetch";
+import { NOT_RECORDED, type NotRecorded } from "@/lib/client-email/notRecorded";
 import type { ClientEmail, Proposal } from "@/types/proposal";
+
+const technicalDetailOf = (error: Error | null) => (error instanceof ApiError ? error.detail : null);
 
 type PanelProps = { title: string; detail?: string | null; children: ReactNode };
 
@@ -21,20 +25,34 @@ function Panel({ title, detail, children }: PanelProps) {
   );
 }
 
-function Unconfirmed({ proposal, email }: { proposal: Proposal; email: ClientEmail }) {
+/** Why we can't say whether it went. Never blames Gmail unless Gmail really didn't answer. */
+function whyUnconfirmed({ noAnswer }: ClientEmail, notRecorded: NotRecorded | null): string {
+  if (notRecorded) return NOT_RECORDED[notRecorded].reason;
+  if (noAnswer) return "The connection dropped before Gmail answered.";
+  return "The app stopped before it could save the result, so we don't know whether Gmail got the email.";
+}
+
+type UnconfirmedProps = SendProblemProps & { email: ClientEmail };
+
+function Unconfirmed({ proposal, send, notRecorded, email }: UnconfirmedProps) {
   const resolve = useResolveSend(proposal.id, email.id);
+  const answer = (wasSent: boolean) => {
+    // The old warning is answered now, so it mustn't come back.
+    send.reset();
+    resolve.mutate(wasSent);
+  };
   const answering = resolve.isPending ? resolve.variables : null;
   return (
-    <Panel title="We can't confirm whether this was sent" detail={email.detail}>
+    <Panel title="We can't confirm whether this was sent" detail={notRecorded ? (proposal.problem?.detail ?? technicalDetailOf(send.error)) : email.detail}>
       <p className="text-[15px] leading-normal">
-        The connection dropped before Gmail answered. Open the Sent folder of the Gmail account that sends for Koya Talent,
-        and look for an email to {email.to}. We won&apos;t send another until you tell us, so the client can&apos;t get it twice.
+        {whyUnconfirmed(email, notRecorded)} Check the Sent folder to confirm: open the Gmail account that sends for Koya
+        Talent, and look for an email to {email.to}. We won&apos;t send another until you tell us, so the client can&apos;t get it twice.
       </p>
       <div className="flex flex-wrap gap-2.5">
-        <Button variant="danger" icon="check" disabled={resolve.isPending} busy={answering === true} busyLabel="Saving…" onClick={() => resolve.mutate(true)}>
+        <Button variant="danger" icon="check" disabled={resolve.isPending} busy={answering === true} busyLabel="Saving…" onClick={() => answer(true)}>
           It&apos;s there: it was sent
         </Button>
-        <Button variant="dangerOutline" disabled={resolve.isPending} busy={answering === false} busyLabel="Saving…" onClick={() => resolve.mutate(false)}>
+        <Button variant="dangerOutline" disabled={resolve.isPending} busy={answering === false} busyLabel="Saving…" onClick={() => answer(false)}>
           It&apos;s not there
         </Button>
         <DownloadPdfButton path={`/api/proposals/${proposal.id}/pdf`} variant="dangerOutline" />
@@ -44,12 +62,28 @@ function Unconfirmed({ proposal, email }: { proposal: Proposal; email: ClientEma
   );
 }
 
-type SendProblemProps = { proposal: Proposal; send: ReturnType<typeof useSendProposal> };
+type SendProblemProps = {
+  proposal: Proposal;
+  send: ReturnType<typeof useSendProposal>;
+  notRecorded: NotRecorded | null;
+};
 
 /** What went wrong with sending, and what to do next. Shows nothing when all is well. */
-export function SendProblem({ proposal, send }: SendProblemProps) {
+export function SendProblem({ proposal, send, notRecorded }: SendProblemProps) {
   const { clientEmail, problem, status } = proposal;
-  if (clientEmail?.state === "unknown") return <Unconfirmed proposal={proposal} email={clientEmail} />;
+  if (clientEmail?.state === "unknown") {
+    return <Unconfirmed proposal={proposal} send={send} notRecorded={notRecorded} email={clientEmail} />;
+  }
+  if (notRecorded) {
+    const { title, message, next } = NOT_RECORDED[notRecorded];
+    return (
+      <Panel title={title} detail={problem?.detail ?? technicalDetailOf(send.error)}>
+        <p className="text-[15px] leading-normal">
+          {message} {next}
+        </p>
+      </Panel>
+    );
+  }
 
   const isPdf = problem?.code === "pdf_failed";
   if (!problem || (status !== "delivery_failed" && !isPdf)) return null;

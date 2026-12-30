@@ -12,6 +12,7 @@ import { refuse, throwIfRefused } from "@/lib/proposals/refusals";
 import { buildPdf } from "@/lib/share/downloadPdf";
 import { callDatabase } from "@/lib/supabase/callDatabase";
 import { clientEmail } from "./clientEmail";
+import { NOT_RECORDED, notRecordedCode } from "./notRecorded";
 
 /** Per salesperson. The demo login is public, so this limits what a stranger could send. */
 const DAILY_LIMIT = 15;
@@ -37,7 +38,7 @@ export async function sendToClient(user: CurrentUser, proposalId: string): Promi
   throwIfRefused(reserved);
 
   const result = await deliver(user, copy, pdf);
-  await record(reserved.email_id, result, copy);
+  await record(reserved.email_id, result, copy, { p_actor: user.id, p_proposal: proposalId });
 }
 
 async function deliver(user: CurrentUser, copy: ApprovedCopy, pdf: Buffer): Promise<EmailResult> {
@@ -64,7 +65,7 @@ function describe(result: EmailResult, { snapshot: { details } }: ApprovedCopy):
   return `We can't confirm whether the email was sent, because ${result.explanation}.`;
 }
 
-async function record(emailId: string, result: EmailResult, copy: ApprovedCopy) {
+async function record(emailId: string, result: EmailResult, copy: ApprovedCopy, about: { p_actor: string; p_proposal: string }) {
   try {
     simulateFailure("client_email_record");
     await callDatabase("finish_client_email", {
@@ -76,12 +77,12 @@ async function record(emailId: string, result: EmailResult, copy: ApprovedCopy) 
     });
   } catch (error) {
     // The reservation is still there, so nobody can send it a second time by accident.
-    const outcome = {
-      sent: "The email went out, but we couldn't record it. Don't send it again.",
-      failed: "The email wasn't sent, and we couldn't record that. Reload this page in 3 minutes and follow the steps.",
-      unknown: "We can't confirm whether the email was sent, and we couldn't record that. Reload this page in 3 minutes and follow the steps.",
-    }[result.state];
+    const [code, { message }, detail] = [notRecordedCode(result.state), NOT_RECORDED[result.state], technicalDetail(error)];
+    // A second, simpler save, so the page can give the real reason even after a reload.
+    await callDatabase("report_problem", { ...about, p_code: code, p_message: message, p_detail: detail }).catch((cause) =>
+      console.error(`[send] the reason for ${emailId} couldn't be saved either`, cause),
+    );
     await alertOwner(`The client email for ${copy.snapshot.details.company_name} couldn't be recorded. Result: ${result.state}`, error);
-    throw new RouteError(500, "sent_not_recorded", outcome, false, technicalDetail(error));
+    throw new RouteError(500, code, message, false, detail);
   }
 }

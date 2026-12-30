@@ -124,6 +124,11 @@
 - [x] `SIMULATE_FAILURE` for testing, ignored on the live site
 - [x] Delete draft, for proposals that were never submitted
 - [x] Check: test scenario 7 passes on a test database and mail server
+- [x] Pages update by themselves: proposal every 5 seconds while waiting, My proposals and Approvals every 10, only in a visible tab, and straight away on return
+- [x] Fix: reopening a proposal shows the newest version, not the copy from last time
+- [x] Fix: an email that went out but wasn't recorded gives the real reason, with no "Sending…" beside it
+- [x] Fix: theme script warning, and dark mode on pages built in the browser
+- [ ] You: test the live updates and the "not recorded" message on your computer and on the public link
 - [ ] You: test it ([BATCH2.md](BATCH2.md), 9 to 20)
 
 ## Phase 9: Final checks (Wednesday)

@@ -39,7 +39,7 @@ Use a client email address you can open. Real emails are sent.
 | 14 | Click **Delete draft**, then **Yes, delete it** | You're back on the list, and it's gone |
 | 15 | Open a proposal that was submitted, even one taken back to edit | No **Delete draft** button |
 | 16 | Set `SIMULATE_FAILURE=pdf`, restart, and click **Send to client** | "We couldn't create the PDF... nothing was sent", and a red card on My proposals |
-| 17 | Set `SIMULATE_FAILURE=client_email_record`, restart, and send | "The email went out, but we couldn't record it. Don't send it again." An alert arrives in the `GMAIL_USER` inbox. About 3 minutes later, the page asks whether it was sent |
+| 17 | Set `SIMULATE_FAILURE=client_email_record`, restart, and send | "The email went out, but we couldn't record it. Don't send it again." No "Sending…" beside it, even after a reload. An alert arrives in the `GMAIL_USER` inbox. About 3 minutes later, without a reload: "Gmail accepted the email, but we couldn't save that it was sent. Check the Sent folder to confirm." |
 | 18 | Answer **It's there: it was sent** | "Sent to the client", and still only one email |
 | 19 | Remove `SIMULATE_FAILURE`, restart, and look at **Activity** on any proposal above | Every step, with who, when and the exact error |
 | 20 | Repeat 1 to 4 and 9 to 14 on the public link | The same |

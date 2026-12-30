@@ -79,6 +79,7 @@ export async function loadProposal(id: string): Promise<Proposal | null> {
       ? {
           id: clientEmail.id,
           state: settledState(clientEmail, CLIENT_EMAIL_LIMIT_MS),
+          noAnswer: clientEmail.state === "unknown",
           to: clientEmail.to_email,
           at: clientEmail.updated_at,
           detail: clientEmail.error_detail,

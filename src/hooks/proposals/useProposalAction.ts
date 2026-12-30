@@ -4,14 +4,15 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { proposalKey } from "@/hooks/proposals/useProposal";
 import { useStoreProposal } from "@/hooks/proposals/useStoreProposal";
 import { ApiError } from "@/lib/api/apiFetch";
+import { readNotRecorded } from "@/lib/client-email/notRecorded";
 import type { Proposal } from "@/types/proposal";
 
 /** These record what happened before they fail, so the latest version is worth loading. */
-const RECORDED = ["section_failed", "submitted_not_notified", "sent_not_recorded", "pdf_failed"];
+const RECORDED = ["section_failed", "submitted_not_notified", "pdf_failed"];
 
 /** 409 means the proposal has moved on since this screen loaded it. */
 const isOutOfDate = (error: unknown) =>
-  error instanceof ApiError && ([404, 409].includes(error.status) || RECORDED.includes(error.code));
+  error instanceof ApiError && ([404, 409].includes(error.status) || RECORDED.includes(error.code) || readNotRecorded(error.code) !== null);
 
 type Options<Input> = {
   id: string;

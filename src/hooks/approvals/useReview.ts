@@ -13,5 +13,6 @@ export function useReview(initial: Review) {
     queryFn: () => apiJson<Review>(`/api/approvals/${initial.id}`),
     initialData: initial,
     staleTime: 60_000,
+    refetchOnWindowFocus: "always",
   });
 }

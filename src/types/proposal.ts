@@ -64,6 +64,8 @@ export type ActivityEntry = {
 export type ClientEmail = {
   id: string;
   state: EmailState;
+  /** The connection to Gmail dropped before it answered, as opposed to never recording a result. */
+  noAnswer: boolean;
   to: string;
   at: string;
   /** The exact technical error, if there was one. */
@@ -107,6 +109,8 @@ export type ProposalSummary = {
   nextStep: string;
   filters: FilterKey[];
   card: { key: CardKey; text: string } | null;
+  /** It can change without this person doing anything, so the list keeps checking. */
+  isLive: boolean;
   updatedAt: string;
 };
 
